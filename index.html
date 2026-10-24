@@ -149,6 +149,13 @@ canvas{display:block}
 .msRow{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0}
 .msRow .num{font-size:20px;color:var(--amber)}
 .msNext{margin-top:10px}
+.volumePanel h3{margin-bottom:8px}
+.volumeSetting{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px}
+.volumeSetting label{font-size:13px;color:var(--dim);letter-spacing:.15em}
+.volumeSetting output{font-family:'Orbitron';font-size:14px;color:var(--amber)}
+.volumeSetting input{grid-column:1/-1;width:100%;accent-color:var(--amber);cursor:pointer}
+.volumeSetting input:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+#pauseOv .volumePanel{width:min(370px,calc(100vw - 40px))}
 .nbar{height:6px;background:#0c1a22;margin-top:6px;border:1px solid rgba(255,176,58,.2)}
 #nextUnlockFill{height:100%;background:linear-gradient(90deg,var(--amber),#ffd27a);box-shadow:0 0 10px rgba(255,176,58,.5);width:0%;transition:width .4s}
 .btn{pointer-events:auto;cursor:pointer;border:none;font-family:'ZCOOL QingKe HuangYou';font-size:26px;letter-spacing:.3em;padding:15px 30px 15px 38px;color:#08131a;background:var(--amber);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);transition:transform .15s,box-shadow .15s,background .15s}
@@ -298,6 +305,13 @@ canvas{display:block}
           <div class="msNext"><span class="lbl" id="nextUnlockLbl">下一解锁</span>
             <div class="nbar"><div id="nextUnlockFill"></div></div></div>
         </div>
+        <div class="panel volumePanel">
+          <h3>◤ 音频设置</h3>
+          <div class="volumeSetting">
+            <label for="menuVolume">总音量</label><output id="menuVolumeValue" for="menuVolume">80%</output>
+            <input id="menuVolume" class="volumeSlider" type="range" min="0" max="100" step="1" value="80" aria-label="总音量">
+          </div>
+        </div>
         <button class="btn" id="startBtn">军械库 · 出击 ▸</button>
         <div class="hint">点击开始进入选装 · <b>ESC</b> 暂停 · 建议佩戴耳机</div>
       </div>
@@ -325,6 +339,13 @@ canvas{display:block}
   <div id="pauseOv" class="overlay hidden">
     <div class="bigTitle display">已暂停</div>
     <div class="sub">SIGNAL PAUSED · 作战中断</div>
+    <div class="panel volumePanel">
+      <h3>◤ 音频设置</h3>
+      <div class="volumeSetting">
+        <label for="pauseVolume">总音量</label><output id="pauseVolumeValue" for="pauseVolume">80%</output>
+        <input id="pauseVolume" class="volumeSlider" type="range" min="0" max="100" step="1" value="80" aria-label="总音量">
+      </div>
+    </div>
     <div class="stats">
       <div class="stat"><span class="num" id="pWave">1</span><span class="lbl">当前波次</span></div>
       <div class="stat"><span class="num" id="pScore">0</span><span class="lbl">当前得分</span></div>
@@ -373,12 +394,14 @@ function loadSave(){
     if(s&&typeof s.total==='number'){
       s.att=s.att&&typeof s.att==='object'?s.att:{};
       if(typeof s.music!=='boolean')s.music=true;
+      if(typeof s.volume!=='number'||!isFinite(s.volume))s.volume=.8;
+      s.volume=clamp(s.volume,0,1);
       if(typeof s.best!=='number'||!isFinite(s.best))s.best=0;
       if(!isFinite(s.total))s.total=0;
       return s;
     }
   }catch(e){}
-  return {total:0,best:0,att:{},music:true};
+  return {total:0,best:0,att:{},music:true,volume:.8};
 }
 function saveProgress(){try{localStorage.setItem('nbSave',JSON.stringify(save));}catch(e){}}
 let save=loadSave();
@@ -487,7 +510,7 @@ function initAudio(){
   if(AC){try{AC.resume&&AC.resume();}catch(e){}return;}
   try{
   AC=new (window.AudioContext||window.webkitAudioContext)();
-  master=AC.createGain();master.gain.value=.8;master.connect(AC.destination);
+  master=AC.createGain();master.gain.value=save.volume;master.connect(AC.destination);
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
   const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;
@@ -498,6 +521,20 @@ function initAudio(){
   s.connect(f);f.connect(g);g.connect(master);s.start();lfo.start();
   }catch(e){AC=null;master=null;noiseBuf=null;}
 }
+const volumeInputs=Array.from(document.querySelectorAll('.volumeSlider'));
+const volumeOutputs=[$('menuVolumeValue'),$('pauseVolumeValue')];
+function applyVolume(value){
+  save.volume=clamp(Number(value)/100,0,1);
+  const percent=Math.round(save.volume*100),display=percent+'%';
+  volumeInputs.forEach(input=>{input.value=percent;});
+  volumeOutputs.forEach(output=>{output.textContent=display;});
+  if(AC&&master)master.gain.setTargetAtTime(save.volume,AC.currentTime,.025);
+}
+applyVolume(save.volume*100);
+volumeInputs.forEach(input=>{
+  input.addEventListener('input',()=>applyVolume(input.value));
+  input.addEventListener('change',saveProgress);
+});
 function noise(dur,freq,q,vol,type,slide,delay){
   if(!AC||!master||!noiseBuf)return;
   const t=AC.currentTime+(delay||0);
