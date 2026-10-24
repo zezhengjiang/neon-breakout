@@ -487,7 +487,7 @@ function initAudio(){
   if(AC){try{AC.resume&&AC.resume();}catch(e){}return;}
   try{
   AC=new (window.AudioContext||window.webkitAudioContext)();
-  master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
+  master=AC.createGain();master.gain.value=.8;master.connect(AC.destination);
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
   const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;
