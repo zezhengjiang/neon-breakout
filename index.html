@@ -7,16 +7,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 字体改为非阻塞加载：CDN(国内常不可达)失败时直接回退系统字体，不再卡住首屏渲染 -->
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet"></noscript>
 <style>
-:root{--amber:#ffb03a;--teal:#3fe8c5;--red:#ff4655;--pink:#ff2ea6;--ink:#dff3ee;--dim:#7fa39f;--panel:rgba(8,20,27,.78)}
+/* --cjk:中文字体回退链。Latin 字体(Rajdhani/Orbitron)没有汉字字形，
+   没有它时中文会渲染成「豆腐块」□，系统无中文字体的环境尤其明显 */
+:root{--amber:#ffb03a;--teal:#3fe8c5;--red:#ff4655;--pink:#ff2ea6;--ink:#dff3ee;--dim:#7fa39f;--panel:rgba(8,20,27,.78);
+  --cjk:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC','Noto Sans SC','Hiragino Sans GB',sans-serif}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:#050b10;color:var(--ink);
-  font-family:'Rajdhani','PingFang SC','Microsoft YaHei',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+  font-family:'Rajdhani',var(--cjk);user-select:none;-webkit-user-select:none}
 canvas{display:block}
-.display{font-family:'ZCOOL QingKe HuangYou','Rajdhani',sans-serif}
-.num{font-family:'Orbitron',monospace;font-weight:700}
+.display{font-family:'ZCOOL QingKe HuangYou','Rajdhani',var(--cjk)}
+.num{font-family:'Orbitron',var(--cjk),monospace;font-weight:700}
 .hidden{display:none!important}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:8;background:radial-gradient(ellipse at center,transparent 58%,rgba(2,8,12,.55) 100%)}
 #scan{position:fixed;inset:-40px;pointer-events:none;z-index:30;opacity:.05;
@@ -46,7 +49,7 @@ canvas{display:block}
 #scopeOv .h{left:13%;right:13%;top:50%;height:1px}
 #scopeOv .v{top:13%;bottom:13%;left:50%;width:1px}
 #scopeOv .dotc{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#ff3b30;border-radius:50%;box-shadow:0 0 6px #ff3b30}
-#scopeZoom{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);font-family:'Orbitron';color:var(--teal);letter-spacing:.35em;font-size:15px;text-shadow:0 0 10px rgba(63,232,197,.6)}
+#scopeZoom{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);font-family:'Orbitron',var(--cjk);color:var(--teal);letter-spacing:.35em;font-size:15px;text-shadow:0 0 10px rgba(63,232,197,.6)}
 #rdsOv{position:fixed;inset:0;z-index:11;pointer-events:none}
 #rdsOv .frame{position:absolute;left:50%;top:50%;width:74vmin;height:74vmin;transform:translate(-50%,-50%);border-radius:50%;
   border:6vmin solid #07090c;box-shadow:0 0 0 9999px rgba(2,6,10,.94),inset 0 0 34px rgba(0,0,0,.9),0 0 0 2px #2a343a;}
@@ -91,7 +94,7 @@ canvas{display:block}
 .pop.big{color:var(--amber);font-size:21px;text-shadow:0 0 14px rgba(255,176,58,.9)}
 @keyframes popfly{0%{opacity:0;margin-top:6px}12%{opacity:1}100%{opacity:0;margin-top:-48px}}
 #banner{position:fixed;left:0;right:0;top:20%;text-align:center;z-index:15;opacity:0;pointer-events:none}
-#bnTitle{font-family:'ZCOOL QingKe HuangYou';font-size:68px;letter-spacing:.32em;color:#fff;text-shadow:0 0 34px rgba(255,70,85,.65),0 0 8px rgba(255,255,255,.4)}
+#bnTitle{font-family:'ZCOOL QingKe HuangYou',var(--cjk);font-size:68px;letter-spacing:.32em;color:#fff;text-shadow:0 0 34px rgba(255,70,85,.65),0 0 8px rgba(255,255,255,.4)}
 #bnSub{letter-spacing:.55em;color:var(--amber);font-size:15px;font-weight:600;margin-top:8px}
 #banner.play{animation:bnr 2.6s ease forwards}
 @keyframes bnr{0%{opacity:0;transform:translateY(26px) scale(.96)}12%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
@@ -99,7 +102,7 @@ canvas{display:block}
 #toast.on{opacity:1}
 #interOv{position:fixed;left:50%;bottom:11%;transform:translateX(-50%);z-index:15;pointer-events:none}
 .ioPanel{background:rgba(8,20,27,.88);border:1px solid rgba(255,176,58,.35);border-top:3px solid var(--amber);padding:16px 30px;text-align:center;min-width:540px}
-.ioTitle{font-family:'ZCOOL QingKe HuangYou';font-size:30px;letter-spacing:.5em;color:var(--amber);text-shadow:0 0 18px rgba(255,176,58,.5)}
+.ioTitle{font-family:'ZCOOL QingKe HuangYou',var(--cjk);font-size:30px;letter-spacing:.5em;color:var(--amber);text-shadow:0 0 18px rgba(255,176,58,.5)}
 .ioSub{margin:8px 0;color:#cfe6e0;letter-spacing:.15em}
 .ioSub .num{color:var(--teal);font-size:16px}
 .ioKeys{display:flex;gap:22px;justify-content:center;color:var(--dim);font-size:13px;letter-spacing:.1em;align-items:center}
@@ -112,7 +115,7 @@ canvas{display:block}
 .qRow{display:flex;gap:8px;flex-wrap:wrap;padding:4px}
 .qRow.focus{outline:1px dashed rgba(63,232,197,.6);background:rgba(63,232,197,.04)}
 .qItem{background:#0d1c24;border:1px solid #2a4450;padding:8px 14px;min-width:104px}
-.qItem b{font-family:'Orbitron';font-size:13px;display:block;color:#eef7f4}
+.qItem b{font-family:'Orbitron',var(--cjk);font-size:13px;display:block;color:#eef7f4}
 .qItem span{font-size:11px;color:var(--dim);letter-spacing:.12em}
 .qItem.sel{border-color:var(--amber);box-shadow:0 0 14px rgba(255,176,58,.3)}
 .qHint{margin-top:10px;font-size:11px;color:#4c6a66;letter-spacing:.12em}
@@ -130,10 +133,10 @@ canvas{display:block}
 .overlay::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;background:repeating-linear-gradient(0deg,#bfeee5 0 1px,transparent 1px 5px)}
 #menu .wrap{display:flex;gap:7vw;align-items:center;width:100%;max-width:1220px;padding:0 6vw}
 .titleBlock{display:flex;gap:34px;align-items:stretch}
-.vtitle{writing-mode:vertical-rl;font-family:'ZCOOL QingKe HuangYou';font-weight:400;font-size:clamp(66px,11.5vh,118px);line-height:1.06;letter-spacing:.1em;color:#f2fbf8;text-shadow:0 0 26px rgba(63,232,197,.28)}
+.vtitle{writing-mode:vertical-rl;font-family:'ZCOOL QingKe HuangYou',var(--cjk);font-weight:400;font-size:clamp(66px,11.5vh,118px);line-height:1.06;letter-spacing:.1em;color:#f2fbf8;text-shadow:0 0 26px rgba(63,232,197,.28)}
 .vtitle .hl{color:var(--amber);text-shadow:0 0 30px rgba(255,176,58,.55)}
-.tSide{display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-bottom:10px;max-width:250px}
-.en{font-family:'Orbitron';font-size:14px;letter-spacing:.5em;color:var(--teal)}
+.tSide{display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-bottom:10px;max-width:280px}
+.en{font-family:'Orbitron',var(--cjk);font-size:14px;letter-spacing:.5em;color:var(--teal)}
 .tag{letter-spacing:.24em;color:#b8d6d0;font-weight:600}
 .desc{color:var(--dim);line-height:1.9;font-size:15px}
 .brief{width:370px;display:flex;flex-direction:column;gap:12px}
@@ -144,7 +147,7 @@ canvas{display:block}
 .erow b{width:44px;letter-spacing:.1em}
 .erow span{color:var(--dim);font-size:13px}
 .krow{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:14px;color:#cfe6e0}
-.kbd{font-family:'Rajdhani';font-weight:700;font-size:12px;letter-spacing:.12em;color:#eafcf7;border:1px solid #3a5560;border-bottom-width:3px;background:#0d1c24;padding:2px 9px;flex:none}
+.kbd{font-family:'Rajdhani',var(--cjk);font-weight:700;font-size:12px;letter-spacing:.12em;color:#eafcf7;border:1px solid #3a5560;border-bottom-width:3px;background:#0d1c24;padding:2px 9px;flex:none}
 .krow span.d{color:var(--dim);margin-right:12px}
 .msRow{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0}
 .msRow .num{font-size:20px;color:var(--amber)}
@@ -152,13 +155,13 @@ canvas{display:block}
 .volumePanel h3{margin-bottom:8px}
 .volumeSetting{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px}
 .volumeSetting label{font-size:13px;color:var(--dim);letter-spacing:.15em}
-.volumeSetting output{font-family:'Orbitron';font-size:14px;color:var(--amber)}
+.volumeSetting output{font-family:'Orbitron',var(--cjk);font-size:14px;color:var(--amber)}
 .volumeSetting input{grid-column:1/-1;width:100%;accent-color:var(--amber);cursor:pointer}
 .volumeSetting input:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 #pauseOv .volumePanel{width:min(370px,calc(100vw - 40px))}
 .nbar{height:6px;background:#0c1a22;margin-top:6px;border:1px solid rgba(255,176,58,.2)}
 #nextUnlockFill{height:100%;background:linear-gradient(90deg,var(--amber),#ffd27a);box-shadow:0 0 10px rgba(255,176,58,.5);width:0%;transition:width .4s}
-.btn{pointer-events:auto;cursor:pointer;border:none;font-family:'ZCOOL QingKe HuangYou';font-size:26px;letter-spacing:.3em;padding:15px 30px 15px 38px;color:#08131a;background:var(--amber);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);transition:transform .15s,box-shadow .15s,background .15s}
+.btn{pointer-events:auto;cursor:pointer;border:none;font-family:'ZCOOL QingKe HuangYou',var(--cjk);font-size:26px;letter-spacing:.3em;padding:15px 30px 15px 38px;color:#08131a;background:var(--amber);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);transition:transform .15s,box-shadow .15s,background .15s}
 .btn:hover{transform:translateY(-2px);background:#ffc660;box-shadow:0 8px 34px rgba(255,176,58,.45)}
 .btn:active{transform:translateY(1px)}
 .btn-alt{background:#2a3b45;color:#b8d6d0}
@@ -171,7 +174,7 @@ canvas{display:block}
 .fx.a{left:22px;top:22px;border-right:0;border-bottom:0}.fx.b{right:22px;top:22px;border-left:0;border-bottom:0}
 .fx.c{left:22px;bottom:22px;border-right:0;border-top:0}.fx.d{right:22px;bottom:22px;border-left:0;border-top:0}
 #pauseOv,#overOv{flex-direction:column;gap:18px;background:rgba(3,9,14,.72)}
-.bigTitle{font-family:'ZCOOL QingKe HuangYou';font-size:76px;letter-spacing:.3em;color:#fff;text-shadow:0 0 30px rgba(63,232,197,.4)}
+.bigTitle{font-family:'ZCOOL QingKe HuangYou',var(--cjk);font-size:76px;letter-spacing:.3em;color:#fff;text-shadow:0 0 30px rgba(63,232,197,.4)}
 #overOv .bigTitle{color:var(--red);text-shadow:0 0 34px rgba(255,70,85,.6)}
 .sub{letter-spacing:.4em;color:var(--dim);font-weight:600}
 .stats{display:flex;gap:14px;margin:14px 0 6px;cursor:default}
@@ -183,7 +186,7 @@ canvas{display:block}
 #loadoutOv{overflow:auto;padding:30px 0}
 .loWrap{width:100%;max-width:1300px;margin:auto;padding:0 4vw;display:flex;flex-direction:column;gap:18px}
 .loHead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(63,232,197,.25);padding-bottom:12px}
-.loTitle{font-family:'ZCOOL QingKe HuangYou';font-size:46px;letter-spacing:.3em;color:#fff;text-shadow:0 0 24px rgba(63,232,197,.35)}
+.loTitle{font-family:'ZCOOL QingKe HuangYou',var(--cjk);font-size:46px;letter-spacing:.3em;color:#fff;text-shadow:0 0 24px rgba(63,232,197,.35)}
 .loPts{color:var(--dim);letter-spacing:.2em}
 .loPts .num{color:var(--amber);font-size:22px;margin-left:10px}
 .loCols3{display:flex;gap:24px;align-items:flex-start}
@@ -195,12 +198,12 @@ canvas{display:block}
 .catRow{margin-bottom:12px}
 .catLbl{display:block;font-size:11px;letter-spacing:.3em;color:var(--dim);margin-bottom:6px}
 .chipRow{display:flex;flex-wrap:wrap;gap:6px}
-.gChip{font-family:'Orbitron';font-size:12px;letter-spacing:.05em;padding:6px 12px;background:#0d1c24;border:1px solid #2a4450;color:#cfe6e0;cursor:pointer;transition:.12s}
+.gChip{font-family:'Orbitron',var(--cjk);font-size:12px;letter-spacing:.05em;padding:6px 12px;background:#0d1c24;border:1px solid #2a4450;color:#cfe6e0;cursor:pointer;transition:.12s}
 .gChip:hover{border-color:rgba(63,232,197,.6)}
 .gChip.sel{border-color:var(--amber);color:var(--amber);box-shadow:0 0 12px rgba(255,176,58,.25)}
 .gChip.locked{opacity:.45;cursor:not-allowed}
 .gChip .mdl{color:var(--teal)}
-#detTitle{font-family:'Orbitron';font-size:20px;color:#eef7f4;letter-spacing:.08em;margin-bottom:8px}
+#detTitle{font-family:'Orbitron',var(--cjk);font-size:20px;color:#eef7f4;letter-spacing:.08em;margin-bottom:8px}
 #detTitle span{color:var(--dim);font-size:12px;letter-spacing:.3em;margin-left:10px}
 #detTitle .mdl{color:var(--teal);letter-spacing:.1em}
 .cbars{margin:6px 0 10px;display:flex;flex-direction:column;gap:5px;max-width:420px}
@@ -215,8 +218,8 @@ canvas{display:block}
 .card.sel{border-color:var(--amber);box-shadow:0 0 22px rgba(255,176,58,.25),inset 0 0 18px rgba(255,176,58,.06)}
 .card.sel::after{content:"已装备";position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.2em;color:var(--amber)}
 .card.locked{cursor:not-allowed;opacity:.55;filter:saturate(.35)}
-.cname{font-family:'Orbitron';font-size:15px;color:#eef7f4;letter-spacing:.06em}
-.cname span{display:block;font-family:'Rajdhani';font-size:12px;color:var(--dim);letter-spacing:.25em;margin-top:2px}
+.cname{font-family:'Orbitron',var(--cjk);font-size:15px;color:#eef7f4;letter-spacing:.06em}
+.cname span{display:block;font-family:'Rajdhani',var(--cjk);font-size:12px;color:var(--dim);letter-spacing:.25em;margin-top:2px}
 .cstat{font-size:12px;color:#9fc0ba;letter-spacing:.08em;margin-top:6px}
 .card.locked .cstat{color:var(--amber)}
 .loFoot{display:flex;justify-content:space-between;align-items:center}

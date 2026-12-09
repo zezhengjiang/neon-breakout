@@ -11,6 +11,8 @@
 
 > 深空哨站失守，无人机群正在逼近。撑过一波又一波的敌机突袭，攒下积分，解锁名枪与配件。
 
+**在线试玩：[zezhengjiang.github.io/neon-breakout](https://zezhengjiang.github.io/neon-breakout/)**（GitHub Pages，直接打开即玩）
+
 ## 特性
 
 - **无尽波次协议** —— 敌机数量、种类、防区半径随波次逐级升级，波与波之间手动开波，节奏自己掌控
