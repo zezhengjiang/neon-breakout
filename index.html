@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>霓虹突围 · NEON BREACH — 3D 射击</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,7 +98,7 @@ canvas{display:block}
 #bnSub{letter-spacing:.55em;color:var(--amber);font-size:15px;font-weight:600;margin-top:8px}
 #banner.play{animation:bnr 2.6s ease forwards}
 @keyframes bnr{0%{opacity:0;transform:translateY(26px) scale(.96)}12%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
-#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:40;background:rgba(8,20,27,.9);border:1px solid rgba(63,232,197,.35);border-left:4px solid var(--teal);padding:10px 26px;letter-spacing:.2em;font-weight:600;color:#c9f2ea;opacity:0;transition:opacity .3s;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:40;background:rgba(8,20,27,.9);border:1px solid rgba(63,232,197,.35);border-left:4px solid var(--teal);padding:10px 26px;letter-spacing:.2em;font-weight:600;color:#c9f2ea;opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none}
 #toast.on{opacity:1}
 #interOv{position:fixed;left:50%;bottom:11%;transform:translateX(-50%);z-index:15;pointer-events:none}
 .ioPanel{background:rgba(8,20,27,.88);border:1px solid rgba(255,176,58,.35);border-top:3px solid var(--amber);padding:16px 30px;text-align:center;min-width:540px}
@@ -203,7 +203,7 @@ canvas{display:block}
 .stat .num{font-size:30px;color:var(--amber);display:block}
 .stat .lbl{display:block;margin-top:6px}
 .unlockRow{color:var(--amber);letter-spacing:.15em;font-weight:700;font-size:17px;text-shadow:0 0 14px rgba(255,176,58,.6);animation:blink 1s steps(2) infinite}
-.btnRow{display:flex;gap:18px;margin-top:10px}
+.btnRow{display:flex;gap:18px;margin-top:10px;flex-wrap:wrap}
 #loadoutOv{overflow:auto;padding:30px 0}
 .loWrap{width:100%;max-width:1300px;margin:auto;padding:0 4vw;display:flex;flex-direction:column;gap:18px}
 .loHead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(63,232,197,.25);padding-bottom:12px}
@@ -243,7 +243,94 @@ canvas{display:block}
 .cname span{display:block;font-family:'Rajdhani',var(--cjk);font-size:12px;color:var(--dim);letter-spacing:.25em;margin-top:2px}
 .cstat{font-size:12px;color:#9fc0ba;letter-spacing:.08em;margin-top:6px}
 .card.locked .cstat{color:var(--amber)}
-.loFoot{display:flex;justify-content:space-between;align-items:center}
+.loFoot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+/* ================= 触屏虚拟键位(CODM 风格) =================
+   仅触屏模式显示;每个键的位置/大小/透明度存于 save.touchLayout,可在「触屏键位设置」里拖拽调整 */
+#tLayer{position:fixed;inset:0;z-index:14;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#tLayer.edit{z-index:24}          /* 编辑时提到菜单/暂停层之上,便于拖拽 */
+#tLook{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+#tLayer.edit #tLook{pointer-events:none}
+#tBtns{position:absolute;inset:0;pointer-events:none}
+.tBtn{position:absolute;pointer-events:auto;touch-action:none;transform:translate(-50%,-50%);
+  display:flex;align-items:center;justify-content:center;border-radius:50%;
+  border:2px solid rgba(63,232,197,.55);background:rgba(8,24,30,.5);
+  color:var(--ink);font-family:'Rajdhani',var(--cjk);font-weight:700;letter-spacing:.06em;line-height:1;
+  box-shadow:0 0 14px rgba(63,232,197,.18),inset 0 0 12px rgba(63,232,197,.12);
+  opacity:var(--o,.6);-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
+  transition:box-shadow .12s,background .12s,border-color .12s}
+.tBtn i{font-style:normal;pointer-events:none}
+.tBtn.on{opacity:1;background:rgba(255,176,58,.3);border-color:var(--amber);
+  box-shadow:0 0 18px rgba(255,176,58,.5),inset 0 0 14px rgba(255,176,58,.28)}
+#tLayer.edit .tBtn.sel{opacity:1;border-color:var(--amber);border-style:dashed;
+  box-shadow:0 0 0 2px rgba(255,176,58,.45),0 0 18px rgba(255,176,58,.5)}
+#t_joy .ring{position:absolute;inset:9%;border:1px dashed rgba(63,232,197,.4);border-radius:50%;pointer-events:none}
+#t_joy .knob{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);
+  border-radius:50%;background:rgba(63,232,197,.34);border:1px solid rgba(63,232,197,.75);
+  box-shadow:0 0 10px rgba(63,232,197,.45);pointer-events:none}
+/* 编辑器:遮罩单独一层(z23),压住菜单/暂停层但放行键位按钮(z24) */
+#tDim{position:fixed;inset:0;z-index:23;background:rgba(2,8,12,.6);touch-action:none}
+#tEdit{position:fixed;inset:0;z-index:25;pointer-events:none}
+#tEdit .tPanel{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);pointer-events:none;width:min(760px,calc(100vw - 16px));
+  background:rgba(6,16,22,.9);border:1px solid rgba(63,232,197,.45);border-top:3px solid var(--teal);
+  padding:8px 12px;box-shadow:0 10px 44px rgba(0,0,0,.65);touch-action:none}
+/* 面板本体不拦截点击:只有滑杆/按钮可点,被面板压住的键位照样能选中拖动 */
+.tPanel input[type=range],.tPanel .tSmall{pointer-events:auto}
+.tRow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12px;color:var(--dim);
+  letter-spacing:.06em;padding:4px 0}
+.tRow .tName{min-width:5.5em;color:#dff3ee;font-weight:700;letter-spacing:.1em}
+.tRow output{min-width:3.2em;text-align:right;color:var(--amber);font-family:'Orbitron',var(--cjk);font-size:11px}
+.tTitle{font-family:'ZCOOL QingKe HuangYou',var(--cjk);font-size:14px;letter-spacing:.2em;color:var(--teal)}
+.tPanel input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:70px;height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--teal),#1d3b44);outline:none;cursor:pointer}
+.tPanel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--amber);box-shadow:0 0 8px rgba(255,176,58,.75);cursor:pointer}
+.tPanel input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--amber);cursor:pointer}
+.tSeg{display:flex;gap:5px;flex-wrap:wrap}
+.tSmall{font-family:'Rajdhani',var(--cjk);font-size:12px;letter-spacing:.1em;padding:6px 10px;cursor:pointer;
+  border:1px solid rgba(63,232,197,.45);background:#0d1c24;color:#b8d6d0;transition:.12s;-webkit-tap-highlight-color:transparent}
+.tSmall:hover{border-color:rgba(63,232,197,.8)}
+.tSmall.sel{border-color:var(--amber);color:var(--amber);box-shadow:0 0 12px rgba(255,176,58,.3)}
+.tSmall.primary{background:var(--amber);border-color:var(--amber);color:#08131a;font-weight:700}
+.tFoot{border-top:1px solid rgba(63,232,197,.14);margin-top:3px;padding-top:6px}
+.tFoot .tTip{font-size:11px;color:#4c6a66;letter-spacing:.06em;flex:1;text-align:right;display:none}
+@media (min-height:600px){.tFoot .tTip{display:block}}
+/* 竖屏提示(仅触屏模式出现) */
+#tRotate{display:none;position:fixed;inset:0;z-index:60;background:rgba(3,9,14,.95);pointer-events:auto;
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:var(--ink)}
+#tRotate .rr{font-size:54px;color:var(--teal);text-shadow:0 0 24px rgba(63,232,197,.6)}
+#tRotate .rt{font-family:'ZCOOL QingKe HuangYou',var(--cjk);font-size:26px;letter-spacing:.3em}
+#tRotate .rs{font-size:12px;letter-spacing:.4em;color:var(--dim)}
+@media (orientation:portrait){#tRotate.on{display:flex}}
+/* 手机/窄窗:军械库与波间改装台改纵向堆叠、弹窗按钮可换行(桌面布局不受影响) */
+@media (max-width:900px){
+  .loCols3{flex-direction:column;gap:16px}
+  .loCol.guns,.loCol.knives{width:100%}
+  .loTitle{font-size:34px}
+  .qPanel{width:calc(100vw - 20px);padding:12px 14px}
+  .ioPanel{min-width:0;width:calc(100vw - 20px);padding:12px 14px}
+  .ioTitle{font-size:22px;letter-spacing:.3em}
+  .ioKeys{flex-wrap:wrap;gap:10px;justify-content:center}
+  .btnRow,.loFoot{flex-wrap:wrap;justify-content:center;gap:12px}
+}
+/* 矮屏(手机横屏):压缩 HUD 与弹窗,给虚拟按键让出空间。阈值 560px,不影响现有桌面截图 */
+@media (max-height:560px){
+  .bigTitle{font-size:38px;letter-spacing:.2em}
+  .sub{font-size:11px;letter-spacing:.18em}
+  .stats{margin:6px 0 2px;gap:10px}
+  .stat{padding:8px 14px;min-width:84px}
+  .stat .num{font-size:21px}
+  .btn{font-size:16px;padding:10px 18px 10px 24px;letter-spacing:.16em}
+  #pauseOv,#overOv{gap:9px}
+  #ammoNum{font-size:32px}
+  #wpnName{font-size:11px;margin-bottom:2px}
+  .swHint{display:none}
+  #hpNum{font-size:24px}
+  .hpTop{margin-bottom:4px}
+  .bar{width:160px;height:9px}
+  #hpWrap{left:20px;bottom:18px}
+  #ammoWrap{right:20px;bottom:18px}
+}
 </style>
 </head>
 <body>
@@ -269,6 +356,31 @@ canvas{display:block}
     </div>
     <div id="hurt"></div><div id="lowhp"></div>
   </div>
+  <!-- 触屏虚拟键位层:按钮由 JS 按 save.touchLayout 生成,仅触屏模式显示 -->
+  <div id="tLayer" class="hidden">
+    <div id="tLook"></div>
+    <div id="tBtns"></div>
+  </div>
+  <div id="tDim" class="hidden"></div>
+  <div id="tEdit" class="hidden">
+    <div class="tPanel">
+      <div class="tRow">
+        <span class="tName" id="tSelName">主开火</span>
+        <span class="tLbl">大小</span><input type="range" id="tSize" min="50" max="200" step="5" aria-label="按键大小"><output id="tSizeV">100%</output>
+        <span class="tLbl">透明</span><input type="range" id="tOp" min="10" max="100" step="5" aria-label="按键透明度"><output id="tOpV">60%</output>
+        <span class="tLbl">灵敏</span><input type="range" id="tSens" min="40" max="250" step="5" aria-label="视角灵敏度"><output id="tSensV">100%</output>
+      </div>
+      <div class="tRow tFoot">
+        <b class="tTitle">触屏键位</b>
+        <span class="tLbl">摇杆</span><span class="tSeg"><button class="tSmall" id="tJoyFix">固定</button><button class="tSmall" id="tJoyFloat">浮动</button></span>
+        <span class="tLbl">开关</span><span class="tSeg"><button class="tSmall" id="tModeAuto">自动</button><button class="tSmall" id="tModeOn">开</button><button class="tSmall" id="tModeOff">关</button></span>
+        <button class="tSmall" id="tReset">恢复默认</button>
+        <button class="tSmall primary" id="tDone">完成</button>
+        <span class="tTip">拖动屏幕上的按钮调位置 · 点选后调大小/透明度</span>
+      </div>
+    </div>
+  </div>
+  <div id="tRotate"><div class="rr">⟲</div><div class="rt">请横屏游玩</div><div class="rs">NEON BREACH · LANDSCAPE</div></div>
   <div id="scopeOv" class="hidden"><i class="sl h"></i><i class="sl v"></i><b class="dotc"></b><div id="scopeZoom">4×</div></div>
   <div id="rdsOv" class="hidden"><div class="frame"></div><div class="glass"></div><div class="hring"></div><div class="rdot"></div></div>
   <div id="banner"><div id="bnTitle"></div><div id="bnSub"></div></div>
@@ -1715,6 +1827,7 @@ function updateHUD(){
 
 /* ================= 输入 ================= */
 const keys={};
+let touchOn=false;   // 触屏模式开关(见文件末尾「触屏虚拟键位」块):true 时用虚拟键位替代指针锁定
 addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(e.code==='Space')e.preventDefault();
@@ -1757,18 +1870,22 @@ addEventListener('mousedown',e=>{
 });
 addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2)aiming=false;});
 addEventListener('contextmenu',e=>e.preventDefault());
+/* 视角转动的统一入口:鼠标(指针锁定)与触屏拖动共用同一套灵敏度数学 */
+function applyLook(mx,my){
+  if(Math.abs(mx)>400||Math.abs(my)>400)return;   // 光标跳变伪事件,整条丢弃
+  const dx=clamp(mx,-300,300),dy=clamp(my,-300,300);
+  const s=(aimT>.5?.0012:.0022)*(camera.fov/75);
+  yaw-=dx*s;
+  pitch=clamp(pitch-dy*s,-1.5,1.5);
+  lookDX+=dx;lookDY+=dy;
+}
 addEventListener('mousemove',e=>{
   if(document.pointerLockElement!==renderer.domElement)return;
   // 锁定/恢复瞬间浏览器会派发 1~2 个"光标跳变"的假 mousemove(位移可达上千像素),
   // 直接累加会把视角甩向天空/地面:锁定后 150ms 内的采样丢弃,并对单帧位移限幅
   if(performance.now()-lockAt<150)return;
   if(lockSkip>0){lockSkip--;return;}
-  if(Math.abs(e.movementX)>400||Math.abs(e.movementY)>400)return;   // 光标跳变伪事件,整条丢弃
-  const mx=clamp(e.movementX,-300,300),my=clamp(e.movementY,-300,300);
-  const s=(aimT>.5?.0012:.0022)*(camera.fov/75);
-  yaw-=mx*s;
-  pitch=clamp(pitch-my*s,-1.5,1.5);
-  lookDX+=mx;lookDY+=my;
+  applyLook(e.movementX,e.movementY);
 });
 addEventListener('wheel',e=>{
   if(state==='playing'&&equipped==='gun'&&curStats&&curStats.zoomable){
@@ -1791,6 +1908,8 @@ let state='menu',score=0,streak=0,streakT=0,hurtFlash=0,elapsed=0,menuT=0;
 const menuOv=$('menu'),pauseOv=$('pauseOv'),overOv=$('overOv'),loadoutOv=$('loadoutOv'),hud=$('hud');
 const show=el=>el.classList.remove('hidden'),hide=el=>el.classList.add('hidden');
 function lock(){
+  // 触屏模式没有指针锁定:走与"锁定成功"完全相同的状态迁移,只是不请求 pointer lock
+  if(touchOn){touchEngage();return;}
   try{
     const r=renderer.domElement.requestPointerLock();
     if(r&&r.catch)r.catch(()=>onLockFailed());
@@ -1999,6 +2118,7 @@ function animate(){
     if(k>=1){w.active=false;w.mesh.visible=false;return;}
     w.mesh.scale.setScalar(.5+k*w.max);w.mesh.material.opacity=(1-k)*.8;});
   weaponRig.visible=(state==='playing'||state==='paused');
+  if(touchOn||editing)touchVis();   // 触屏键位层的显隐跟随状态机(每帧同步,改动极小)
   if(state==='menu'||state==='loadout'){
     menuT+=dt;
     camera.position.set(Math.cos(menuT*.12)*26,8.5+Math.sin(menuT*.2)*1.5,Math.sin(menuT*.12)*26);
@@ -2019,6 +2139,258 @@ ensureAmbient();
 preloadModels();
 if(!gltfLoader){const gltfUrls=['https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js','https://fastly.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js','https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js'];
 const tryGltf=i=>{if(i>=gltfUrls.length)return;const gs=document.createElement('script');gs.src=gltfUrls[i];gs.onload=()=>{gltfLoader=(window.THREE&&THREE.GLTFLoader)?new THREE.GLTFLoader():null;if(gltfLoader)preloadModels();};gs.onerror=()=>tryGltf(i+1);document.head.appendChild(gs);};tryGltf(0);}
+/* ================= 触屏虚拟键位(CODM 风格布局) =================
+   桌面端仍走「指针锁定 + 键鼠」;触屏设备(或设置里「强制开」)改用这层虚拟键位。
+   布局数据存 save.touchLayout:{id:{x,y(视口比例),s(大小倍率),o(透明度)}},
+   在「触屏键位设置」里可拖拽改位置、滑杆调大小/透明度/灵敏度,改动写回 localStorage。 */
+const TDEF={
+  joy   :{x:.14,y:.60,b:170,o:.50,label:''},
+  fireL :{x:.07,y:.26,b:84 ,o:.60,label:'开火'},
+  fireR :{x:.84,y:.46,b:120,o:.62,label:'开火'},
+  ads   :{x:.70,y:.62,b:76 ,o:.60,label:'开镜'},
+  jump  :{x:.95,y:.56,b:72 ,o:.60,label:'跳跃'},
+  crouch:{x:.86,y:.68,b:72 ,o:.60,label:'蹲下'},
+  reload:{x:.70,y:.42,b:58 ,o:.60,label:'换弹'},
+  swap  :{x:.95,y:.40,b:64 ,o:.55,label:'切枪'},
+  pause :{x:.95,y:.24,b:60 ,o:.50,label:'II'},
+  act1  :{x:.45,y:.10,b:56 ,o:.60,label:'改装台'},
+  act2  :{x:.56,y:.10,b:56 ,o:.60,label:'下一波'}
+};
+const TNAME={joy:'移动摇杆',fireL:'左侧开火',fireR:'主开火(拇指)',ads:'开镜 ADS',jump:'跳跃',crouch:'蹲下',
+  reload:'换弹',swap:'枪/刀切换',pause:'暂停',act1:'改装台 / 关闭',act2:'下一波'};
+const TL={};
+for(const id in TDEF){
+  const d=Object.assign({s:1},TDEF[id]);
+  const s=save.touchLayout&&save.touchLayout[id];
+  if(s)['x','y','s','o'].forEach(k=>{if(typeof s[k]==='number'&&isFinite(s[k]))d[k]=s[k];});
+  d.x=clamp(d.x,.03,.97);d.y=clamp(d.y,.03,.97);d.s=clamp(d.s,.5,2);d.o=clamp(d.o,.1,1);
+  TL[id]=d;
+}
+if(typeof save.touch!=='string'||['auto','on','off'].indexOf(save.touch)<0)save.touch='auto';
+if(typeof save.touchSens!=='number'||!isFinite(save.touchSens))save.touchSens=1;
+save.touchSens=clamp(save.touchSens,.4,2.5);
+if(typeof save.tJoyFloat!=='boolean')save.tJoyFloat=false;
+let editing=false,tSel='fireR',tMode='',tK=1;
+const tLayer=$('tLayer'),tBtns=$('tBtns'),tDim=$('tDim'),tEditOv=$('tEdit'),tRot=$('tRotate');
+for(const id in TL){
+  const el=document.createElement('div');
+  el.className='tBtn';el.id='t_'+id;
+  if(id==='joy')el.innerHTML='<span class="ring"></span><span class="knob"></span>';
+  else{el.innerHTML='<i></i>';el.firstChild.textContent=TL[id].label;}
+  tBtns.appendChild(el);
+}
+/* 位置与尺寸:基准尺寸 b × 个人倍率 s × 视口系数 K(小屏自动缩小) */
+function tLayout(){
+  tK=clamp(Math.min(innerWidth,innerHeight)/620,.7,1.15);
+  for(const id in TL){
+    const d=TL[id],el=$('t_'+id);if(!el)continue;
+    const px=Math.round(d.b*d.s*tK);
+    el.style.width=px+'px';el.style.height=px+'px';
+    el.style.left=(d.x*100).toFixed(3)+'%';el.style.top=(d.y*100).toFixed(3)+'%';
+    el.style.setProperty('--o',d.o);
+    el.style.fontSize=Math.max(9,Math.round(px*.165))+'px';
+  }
+}
+/* 显隐跟随状态机:编辑 > 游玩(改装台打开时只留两颗功能键) > 其余隐藏 */
+function touchVis(){
+  let m='off';
+  if(editing)m='edit';
+  else if(touchOn)m=(state==='playing')?(quickOpen?'quick':'play'):'off';
+  if(m!==tMode){
+    tMode=m;
+    tLayer.classList.toggle('hidden',m==='off');
+    tLayer.classList.toggle('edit',m==='edit');
+    tDim.classList.toggle('hidden',m!=='edit');
+    tEditOv.classList.toggle('hidden',m!=='edit');
+    tRot.classList.toggle('on',touchOn&&!editing);
+    const lab=(m==='quick')?'关闭':'改装台';
+    const i=$('t_act1').firstChild;
+    if(i.textContent!==lab)i.textContent=lab;
+  }
+  const all=(m==='edit'||m==='play');
+  for(const id in TL){
+    const el=$('t_'+id);
+    let v=all;
+    if(m==='quick')v=(id==='act1'||id==='act2');
+    else if(m==='play'&&(id==='act1'||id==='act2'))v=(wavePhase==='inter');
+    const w=v?'':'none';
+    if(el.style.display!==w)el.style.display=w;
+  }
+  $('tLook').style.display=(m==='play')?'':'none';
+  $('t_ads').classList.toggle('on',!!aiming);
+  $('t_crouch').classList.toggle('on',!!keys.ShiftLeft);
+}
+/* ---------- 摇杆 / 视角拖动 ---------- */
+let tJoyPid=null,tLookPid=null,tLookX=0,tLookY=0,tDrag=null;
+const tHeld={},tUps={},tDown={};
+function joyMove(ev){
+  const el=$('t_joy'),r=el.getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2,rad=(r.width/2)||1;
+  let dx=ev.clientX-cx,dy=ev.clientY-cy;
+  const len=Math.hypot(dx,dy),max=rad*.62;
+  if(len>max&&len>0){dx=dx/len*max;dy=dy/len*max;}
+  el.querySelector('.knob').style.transform='translate(-50%,-50%) translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px)';
+  const nx=(ev.clientX-cx)/rad,ny=(ev.clientY-cy)/rad,dz=.3;
+  keys.KeyW=ny<-dz;keys.KeyS=ny>dz;keys.KeyA=nx<-dz;keys.KeyD=nx>dz;
+  if(ny<-.78&&!sprintLatch){sprintLatch=true;SFX.sprint();}   // 推到底=冲刺,同 CODM
+}
+function joyEnd(){
+  tJoyPid=null;
+  const knob=$('t_joy').querySelector('.knob');
+  if(knob)knob.style.transform='translate(-50%,-50%)';
+  keys.KeyW=keys.KeyS=keys.KeyA=keys.KeyD=false;
+  if(save.tJoyFloat){$('t_joy').style.left=(TL.joy.x*100)+'%';$('t_joy').style.top=(TL.joy.y*100)+'%';}
+}
+tDown.joy=ev=>{
+  tJoyPid=ev.pointerId;
+  if(save.tJoyFloat){const el=$('t_joy');el.style.left=(ev.clientX/innerWidth*100)+'%';el.style.top=(ev.clientY/innerHeight*100)+'%';}
+  joyMove(ev);
+};
+tDown.fireL=()=>{mouseDown=true;wantFire=true;};
+tDown.fireR=()=>{mouseDown=true;wantFire=true;};
+tUps.fireL=()=>{mouseDown=!!tHeld.fireR;};
+tUps.fireR=()=>{mouseDown=!!tHeld.fireL;};
+tDown.ads=()=>{if(equipped!=='gun'){toast('近战武器无法开镜');return;}aiming=!aiming;};
+tDown.jump=()=>{keys.Space=true;};
+tUps.jump=()=>{keys.Space=false;};
+tDown.crouch=()=>{keys.ShiftLeft=!keys.ShiftLeft;};
+tDown.reload=()=>{if(!quickOpen)startReload();};
+tDown.swap=()=>{if(!quickOpen)equip(equipped==='gun'?'knife':'gun');};
+tDown.pause=()=>{touchPause();};
+tDown.act1=()=>{if(quickOpen)closeQuick();else if(wavePhase==='inter')openQuick();};
+tDown.act2=()=>{if(wavePhase==='inter'){hide($('interOv'));startWave(wave+1);}};
+for(const id in TL){
+  const el=$('t_'+id);
+  el.addEventListener('pointerdown',ev=>{
+    if(editing){tStartDrag(id,ev);return;}
+    if(tMode==='off')return;
+    ev.preventDefault();
+    tHeld[id]=ev.pointerId;el.classList.add('on');
+    uiTick();try{if(navigator.vibrate)navigator.vibrate(6);}catch(e){}
+    if(tDown[id])tDown[id](ev);
+  });
+}
+function tRelease(ev){
+  if(ev.pointerId===tLookPid)tLookPid=null;
+  if(tDrag&&ev.pointerId===tDrag.pid){tDrag=null;return;}
+  if(tJoyPid===ev.pointerId)joyEnd();
+  for(const id in tHeld){
+    if(tHeld[id]!==ev.pointerId)continue;
+    delete tHeld[id];
+    $('t_'+id).classList.remove('on');
+    if(tUps[id])tUps[id]();
+  }
+}
+addEventListener('pointerup',tRelease);
+addEventListener('pointercancel',tRelease);
+addEventListener('pointermove',ev=>{
+  if(tDrag&&ev.pointerId===tDrag.pid){tDragMove(ev);return;}
+  if(tJoyPid===ev.pointerId){joyMove(ev);return;}
+  if(ev.pointerId!==tLookPid)return;
+  const dx=ev.clientX-tLookX,dy=ev.clientY-tLookY;
+  tLookX=ev.clientX;tLookY=ev.clientY;
+  if(dx||dy)applyLook(clamp(dx*save.touchSens,-200,200),clamp(dy*save.touchSens,-200,200));
+});
+$('tLook').addEventListener('pointerdown',ev=>{
+  if(editing||tMode!=='play')return;
+  tLookPid=ev.pointerId;tLookX=ev.clientX;tLookY=ev.clientY;
+});
+/* ---------- 暂停 / 继续(触屏无指针锁定,自己复刻锁定分支的状态迁移) ---------- */
+function touchPause(){
+  if(state!=='playing')return;
+  if(tJoyPid!==null)joyEnd();
+  for(const id in tHeld){delete tHeld[id];$('t_'+id).classList.remove('on');}
+  mouseDown=false;aiming=false;closeQuick();sprintLatch=false;
+  for(const k in keys)keys[k]=false;
+  state='paused';show(pauseOv);sprintTag.classList.add('hidden');updateHUD();
+}
+function touchEngage(){
+  hide(menuOv);hide(pauseOv);hide(overOv);hide(loadoutOv);
+  if(state==='menu'||state==='ready'||state==='loadout')startRun();
+  else if(state==='paused')state='playing';
+}
+addEventListener('keydown',e=>{
+  if(!touchOn||editing||document.pointerLockElement===renderer.domElement)return;
+  if(e.code!=='Escape')return;
+  if(state==='playing')touchPause();
+  else if(state==='paused')lock();
+});
+addEventListener('resize',tLayout);
+/* ---------- 键位设置(编辑器) ---------- */
+function tStartDrag(id,ev){
+  tSel=id;
+  const r=$('t_'+id).getBoundingClientRect();
+  // 抓取点偏移在按下瞬间算好,拖动时按钮中心严格跟随手指(不跳变)
+  tDrag={id,pid:ev.pointerId,sx:ev.clientX,sy:ev.clientY,moved:false,
+    ox:(r.left+r.width/2)-ev.clientX,oy:(r.top+r.height/2)-ev.clientY};
+  syncEditor();
+}
+function tDragMove(ev){
+  if(!tDrag.moved){
+    if(Math.abs(ev.clientX-tDrag.sx)+Math.abs(ev.clientY-tDrag.sy)<6)return;
+    tDrag.moved=true;
+  }
+  const d=TL[tDrag.id];
+  const half=Math.min(d.b*d.s*tK/2+6,Math.min(innerWidth,innerHeight)*.49);
+  d.x=clamp((ev.clientX+tDrag.ox)/innerWidth,half/innerWidth,1-half/innerWidth);
+  d.y=clamp((ev.clientY+tDrag.oy)/innerHeight,half/innerHeight,1-half/innerHeight);
+  tLayout();
+}
+function saveLayout(){
+  const o={};
+  for(const id in TL){const d=TL[id];o[id]={x:d.x,y:d.y,s:d.s,o:d.o};}
+  save.touchLayout=o;saveProgress();
+}
+function syncEditor(){
+  const d=TL[tSel]||TL.fireR;
+  $('tSelName').textContent=TNAME[tSel]||tSel;
+  const s=Math.round(d.s*100),o=Math.round(d.o*100);
+  $('tSize').value=s;$('tSizeV').textContent=s+'%';
+  $('tOp').value=o;$('tOpV').textContent=o+'%';
+  const se=Math.round(save.touchSens*100);
+  $('tSens').value=se;$('tSensV').textContent=se+'%';
+  for(const id in TL)$('t_'+id).classList.toggle('sel',id===tSel);
+  $('tJoyFix').classList.toggle('sel',!save.tJoyFloat);
+  $('tJoyFloat').classList.toggle('sel',save.tJoyFloat);
+  $('tModeAuto').classList.toggle('sel',save.touch==='auto');
+  $('tModeOn').classList.toggle('sel',save.touch==='on');
+  $('tModeOff').classList.toggle('sel',save.touch==='off');
+}
+function openEditor(){editing=true;if(!TL[tSel])tSel='fireR';syncEditor();touchVis();}
+function closeEditor(){saveLayout();editing=false;touchVis();}
+$('tSize').addEventListener('input',()=>{TL[tSel].s=clamp(+$('tSize').value/100,.5,2);$('tSizeV').textContent=$('tSize').value+'%';tLayout();});
+$('tOp').addEventListener('input',()=>{TL[tSel].o=clamp(+$('tOp').value/100,.1,1);$('tOpV').textContent=$('tOp').value+'%';tLayout();});
+$('tSens').addEventListener('input',()=>{save.touchSens=clamp(+$('tSens').value/100,.4,2.5);$('tSensV').textContent=$('tSens').value+'%';saveProgress();});
+$('tJoyFix').addEventListener('click',()=>{save.tJoyFloat=false;saveProgress();syncEditor();});
+$('tJoyFloat').addEventListener('click',()=>{save.tJoyFloat=true;saveProgress();syncEditor();});
+function setTouchMode(m){save.touch=m;saveProgress();syncTouch();syncEditor();}
+$('tModeAuto').addEventListener('click',()=>setTouchMode('auto'));
+$('tModeOn').addEventListener('click',()=>setTouchMode('on'));
+$('tModeOff').addEventListener('click',()=>setTouchMode('off'));
+$('tReset').addEventListener('click',()=>{
+  for(const id in TL)TL[id]=Object.assign({s:1},TDEF[id]);
+  save.touchLayout=null;saveProgress();tLayout();syncEditor();
+});
+$('tDone').addEventListener('click',()=>closeEditor());
+/* ---------- 开关与入口 ---------- */
+function injectBtn(afterId,newId,label,cls){
+  let b=$(newId);
+  if(!touchOn){if(b)b.remove();return;}      // 桌面端不注入,保持原界面不变
+  if(b)return;
+  b=document.createElement('button');
+  b.className=cls;b.id=newId;b.textContent=label;
+  b.addEventListener('click',ev=>{ev.stopPropagation();initAudio();openEditor();});
+  const a=$(afterId);
+  if(a)a.insertAdjacentElement('afterend',b);
+}
+function syncTouch(){
+  const coarse=matchMedia('(pointer: coarse)').matches;
+  touchOn=save.touch==='on'||(save.touch!=='off'&&coarse);
+  injectBtn('loBack','tEditBtnLo','触屏键位设置','btn btn-alt btn-sm');
+  injectBtn('lobbyBtn','tEditBtnPa','触屏键位','btn btn-alt');
+  tMode='';touchVis();
+}
+tLayout();syncTouch();
 animate();
 })();
 </script>
