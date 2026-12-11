@@ -247,7 +247,7 @@ canvas{display:block}
 /* ================= 触屏虚拟键位(CODM 风格) =================
    仅触屏模式显示;每个键的位置/大小/透明度存于 save.touchLayout,可在「触屏键位设置」里拖拽调整 */
 #tLayer{position:fixed;inset:0;z-index:14;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none}
-#tLayer.edit{z-index:24}          /* 编辑时提到菜单/暂停层之上,便于拖拽 */
+#tLayer.edit{z-index:26}          /* 编辑时提到菜单/暂停层与键位面板(z=25)之上:面板变高后会盖住右下键位,按键必须永远可点/可拖 */
 #tLook{position:absolute;inset:0;pointer-events:auto;touch-action:none}
 #tLayer.edit #tLook{pointer-events:none}
 #tBtns{position:absolute;inset:0;pointer-events:none}
@@ -279,6 +279,8 @@ canvas{display:block}
 .tRow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12px;color:var(--dim);
   letter-spacing:.06em;padding:4px 0}
 .tRow .tName{min-width:5.5em;color:#dff3ee;font-weight:700;letter-spacing:.1em}
+.tHoldRow{display:none}
+.tHoldRow.show{display:flex}
 .tRow output{min-width:3.2em;text-align:right;color:var(--amber);font-family:'Orbitron',var(--cjk);font-size:11px}
 .tTitle{font-family:'ZCOOL QingKe HuangYou',var(--cjk);font-size:14px;letter-spacing:.2em;color:var(--teal)}
 .tPanel input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:70px;height:4px;border-radius:2px;
@@ -368,7 +370,12 @@ canvas{display:block}
         <span class="tName" id="tSelName">主开火</span>
         <span class="tLbl">大小</span><input type="range" id="tSize" min="50" max="200" step="5" aria-label="按键大小"><output id="tSizeV">100%</output>
         <span class="tLbl">透明</span><input type="range" id="tOp" min="10" max="100" step="5" aria-label="按键透明度"><output id="tOpV">60%</output>
-        <span class="tLbl">灵敏</span><input type="range" id="tSens" min="40" max="250" step="5" aria-label="视角灵敏度"><output id="tSensV">100%</output>
+        <span class="tLbl">灵敏</span><input type="range" id="tSens" min="40" max="400" step="5" aria-label="视角灵敏度"><output id="tSensV">100%</output>
+      </div>
+      <div class="tRow tHoldRow" id="tHoldRow">
+        <span class="tName">行为</span>
+        <span class="tSeg"><button class="tSmall" id="tHoldToggle">点击立即生效</button><button class="tSmall" id="tHoldHold">松手解除</button></span>
+        <span class="tTip">开镜/蹲下可选:点按开关,或按住生效、松手解除</span>
       </div>
       <div class="tRow tFoot">
         <b class="tTitle">触屏键位</b>
@@ -789,10 +796,11 @@ function mArp(t,m){const o=AC.createOscillator();o.type='square';o.frequency.val
   o.connect(f);f.connect(g);g.connect(musicBus);o.start(t);o.stop(t+.12);}
 
 /* ================= 场景 ================= */
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const COARSE=matchMedia('(pointer: coarse)').matches;   // 触屏/粗指针设备:降画质保流畅,桌面端不受影响
+const renderer=new THREE.WebGLRenderer({antialias:!COARSE});
+renderer.setPixelRatio(Math.min(devicePixelRatio,COARSE?1.5:2));
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=COARSE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.1;
@@ -1447,6 +1455,7 @@ function updateProjs(dt){
 
 /* ================= 玩家 ================= */
 const player={pos:new THREE.Vector3(0,1.7,12),vel:new THREE.Vector3(),hp:100,onGround:true};
+const _fwd=new THREE.Vector3(),_rgt=new THREE.Vector3(),_wish=new THREE.Vector3();   // simUpdate 每帧复用,避免分配
 let yaw=0,pitch=0,lookDX=0,lookDY=0;
 let ammo=30,reserve=360,reloading=false,reloadT=0,fireCd=0,kick=0;
 let recPitch=0,recYaw=0,heat=0,crouchT=0;
@@ -1797,33 +1806,55 @@ function toast(t){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),2600);
 }
 function updateHUD(){
-  hpFill.style.width=player.hp+'%';
-  hpNum.textContent=Math.ceil(player.hp);
-  hpWrap.classList.toggle('low',player.hp<=30);
-  lowhp.classList.toggle('on',player.hp<=30&&player.hp>0);
+  // 变更检测:只在值真的变化时写 DOM。原先每帧无条件写 15+ 处,移动端每帧触发布局计算导致卡顿
+  const hp=player.hp,hpc=Math.ceil(hp);
+  if(hp!==hudC.hp){hpFill.style.width=hp+'%';hudC.hp=hp;}
+  if(hpc!==hudC.hpc){hpNum.textContent=hpc;hudC.hpc=hpc;}
+  const low=hp<=30;
+  if(low!==hudC.low){hpWrap.classList.toggle('low',low);hudC.low=low;}
+  const lowOn=low&&hp>0;
+  if(lowOn!==hudC.lowOn){lowhp.classList.toggle('on',lowOn);hudC.lowOn=lowOn;}
   if(equipped==='gun'){
-    wpnName.textContent=curGun.name+' · '+CATS[curGun.cat]+opticLabel()+(modelTemplates[loadout.gun]?' ◆':'');
-    ammoNum.textContent=ammo;resNum.textContent='/ '+reserve;
-    ammoWrap.classList.toggle('low',ammo<=Math.max(1,Math.ceil(curStats.mag*.2)));
+    const w=curGun.name+' · '+CATS[curGun.cat]+opticLabel()+(modelTemplates[loadout.gun]?' ◆':'');
+    if(w!==hudC.w){wpnName.textContent=w;hudC.w=w;}
+    const an=String(ammo),rn='/ '+reserve;
+    if(an!==hudC.an){ammoNum.textContent=an;hudC.an=an;}
+    if(rn!==hudC.rn){resNum.textContent=rn;hudC.rn=rn;}
+    const al=ammo<=Math.max(1,Math.ceil(curStats.mag*.2));
+    if(al!==hudC.al){ammoWrap.classList.toggle('low',al);hudC.al=al;}
   }else{
-    wpnName.textContent=curKnife.name+' · 近战';
-    ammoNum.textContent='刃';resNum.textContent='';
-    ammoWrap.classList.remove('low');
+    const w=curKnife.name+' · 近战';
+    if(w!==hudC.w){wpnName.textContent=w;hudC.w=w;}
+    if(hudC.an!=='刃'){ammoNum.textContent='刃';resNum.textContent='';ammoWrap.classList.remove('low');hudC.an='刃';hudC.rn='';hudC.al=false;}
   }
-  waveNum.textContent=wave||1;scoreNum.textContent=score;
-  enemyNum.textContent=enemies.length+spawnQueue.length;
-  if(streak>=2&&streakT>0){streakEl.classList.remove('hidden');streakEl.textContent='连击×'+Math.min(4,1+Math.floor((streak-1)/3));}
-  else streakEl.classList.add('hidden');
-  $('pWave').textContent=wave||1;$('pScore').textContent=score;$('pKills').textContent=stats.kills;
+  const wv=String(wave||1),sv=String(score),ev=String(enemies.length+spawnQueue.length);
+  if(wv!==hudC.wv){waveNum.textContent=wv;hudC.wv=wv;}
+  if(sv!==hudC.sv){scoreNum.textContent=sv;hudC.sv=sv;}
+  if(ev!==hudC.ev){enemyNum.textContent=ev;hudC.ev=ev;}
+  const stk=(streak>=2&&streakT>0)?String(Math.min(4,1+Math.floor((streak-1)/3))):'';
+  if(stk!==hudC.stk){
+    if(stk){streakEl.classList.remove('hidden');streakEl.textContent='连击×'+stk;}
+    else streakEl.classList.add('hidden');
+    hudC.stk=stk;
+  }
+  const pw=String(wave||1),ps=String(score),pk=String(stats.kills);
+  if(pw!==hudC.pw){$('pWave').textContent=pw;hudC.pw=pw;}
+  if(ps!==hudC.ps){$('pScore').textContent=ps;hudC.ps=ps;}
+  if(pk!==hudC.pk){$('pKills').textContent=pk;hudC.pk=pk;}
   const ads=aimT>.5&&equipped==='gun'&&state==='playing';
   const o=getAtt(loadout.gun).optic;
   const zoomed=curStats&&curStats.zoomable;
-  scopeOv.classList.toggle('hidden',!(ads&&zoomed));
-  rdsOv.classList.toggle('hidden',!(ads&&(o==='dot'||o==='holo')));
-  rdsOv.classList.toggle('holo',o==='holo');
-  $('scopeZoom').textContent=zoomLevel+'×';
-  ch.style.opacity=(equipped==='knife'||(ads&&(zoomed||o==='dot'||o==='holo')))?'0':(1-aimT*.9).toFixed(2);
+  const sc=ads&&zoomed,rd=ads&&(o==='dot'||o==='holo');
+  if(sc!==hudC.sc){scopeOv.classList.toggle('hidden',!sc);hudC.sc=sc;}
+  if(rd!==hudC.rd){rdsOv.classList.toggle('hidden',!rd);hudC.rd=rd;}
+  const ho=o==='holo';
+  if(ho!==hudC.ho){rdsOv.classList.toggle('holo',ho);hudC.ho=ho;}
+  const sz=zoomLevel+'×';
+  if(sz!==hudC.sz){$('scopeZoom').textContent=sz;hudC.sz=sz;}
+  const chs=(equipped==='knife'||(ads&&(zoomed||o==='dot'||o==='holo')))?'0':(1-aimT*.9).toFixed(2);
+  if(chs!==hudC.chs){ch.style.opacity=chs;hudC.chs=chs;}
 }
+const hudC={},fxC={};   // HUD/特效的上次写入值(声明在函数后,函数调用发生在初始化时,无 TDZ 问题)
 
 /* ================= 输入 ================= */
 const keys={};
@@ -1870,14 +1901,16 @@ addEventListener('mousedown',e=>{
 });
 addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2)aiming=false;});
 addEventListener('contextmenu',e=>e.preventDefault());
-/* 视角转动的统一入口:鼠标(指针锁定)与触屏拖动共用同一套灵敏度数学 */
-function applyLook(mx,my){
-  if(Math.abs(mx)>400||Math.abs(my)>400)return;   // 光标跳变伪事件,整条丢弃
-  const dx=clamp(mx,-300,300),dy=clamp(my,-300,300);
+/* 视角转动:鼠标(指针锁定)与触屏拖动共用同一套灵敏度数学 */
+function applyLookRaw(mx,my){
   const s=(aimT>.5?.0012:.0022)*(camera.fov/75);
-  yaw-=dx*s;
-  pitch=clamp(pitch-dy*s,-1.5,1.5);
-  lookDX+=dx;lookDY+=dy;
+  yaw-=mx*s;
+  pitch=clamp(pitch-my*s,-1.5,1.5);
+  lookDX+=mx;lookDY+=my;
+}
+function applyLook(mx,my){   // 鼠标专用:光标跳变伪事件整条丢弃(触屏无此问题,走 applyLookRaw)
+  if(Math.abs(mx)>400||Math.abs(my)>400)return;
+  applyLookRaw(clamp(mx,-300,300),clamp(my,-300,300));
 }
 addEventListener('mousemove',e=>{
   if(document.pointerLockElement!==renderer.domElement)return;
@@ -2047,9 +2080,9 @@ function simUpdate(dt){
   const sprint=sprintLatch&&f>0&&player.onGround;
   sprintTag.classList.toggle('hidden',!sprint);
   const spd=(sprint?11.5:7.5)*(1-crouchT*.55);
-  const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-  const rgt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-  const wish=new THREE.Vector3().addScaledVector(fwd,f).addScaledVector(rgt,r);
+  const fwd=_fwd.set(-Math.sin(yaw),0,-Math.cos(yaw));
+  const rgt=_rgt.set(Math.cos(yaw),0,-Math.sin(yaw));
+  const wish=_wish.set(0,0,0).addScaledVector(fwd,f).addScaledVector(rgt,r);
   if(wish.lengthSq()>0)wish.normalize().multiplyScalar(spd);
   const ctl=player.onGround?10:3;
   player.vel.x+=(wish.x-player.vel.x)*Math.min(1,ctl*dt);
@@ -2071,7 +2104,9 @@ function simUpdate(dt){
   applyWeaponTransform(dt);
   recPitch*=Math.exp(-5*dt);recYaw*=Math.exp(-5*dt);heat*=Math.exp(-2.2*dt);
   const targetFov=(75+(adsFovVal()-75)*aimT)+(sprint?4:0)*(1-aimT);
-  camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix();
+  if(Math.abs(targetFov-camera.fov)>.005){   // fov 不变时不重算投影矩阵(原先每帧都算)
+    camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix();
+  }
   shakeT=Math.max(0,shakeT-dt);
   const sh=shakeT*.02;
   camera.position.set(player.pos.x,player.pos.y+bob-eyeDrop,player.pos.z);
@@ -2092,8 +2127,10 @@ function simUpdate(dt){
   if(player.hp<100&&elapsed-lastHurt>4)player.hp=Math.min(100,player.hp+9*dt);
   streakT-=dt;if(streakT<=0)streak=0;
   hurtFlash=Math.max(0,hurtFlash-dt*2.2);
-  hurtEl.style.opacity=hurtFlash*.85;
-  ch.style.setProperty('--sp',(9+kick*10+hs*.3+heat*13-aimT*6).toFixed(1)+'px');
+  const hf=(hurtFlash*.85).toFixed(3);        // 静止时无闪屏 → 不写 DOM
+  if(hf!==fxC.hf){hurtEl.style.opacity=hf;fxC.hf=hf;}
+  const sp=(9+kick*10+hs*.3+heat*13-aimT*6).toFixed(1)+'px';   // 准星扩张值不变时不写
+  if(sp!==fxC.sp){ch.style.setProperty('--sp',sp);fxC.sp=sp;}
   updateHUD();
 }
 function animate(){
@@ -2142,22 +2179,24 @@ const tryGltf=i=>{if(i>=gltfUrls.length)return;const gs=document.createElement('
 /* ================= 触屏虚拟键位(CODM 风格布局) =================
    桌面端仍走「指针锁定 + 键鼠」;触屏设备(或设置里「强制开」)改用这层虚拟键位。
    布局数据存 save.touchLayout:{id:{x,y(视口比例),s(大小倍率),o(透明度)}},
-   在「触屏键位设置」里可拖拽改位置、滑杆调大小/透明度/灵敏度,改动写回 localStorage。 */
+   在「触屏键位设置」里可拖拽改位置、滑杆调大小/透明度/灵敏度,改动写回 localStorage。
+   默认 v2 = 四指键位:左上开火+设置、右上开镜、左下摇杆、右下跳/蹲/切枪。 */
 const TDEF={
-  joy   :{x:.14,y:.60,b:170,o:.50,label:''},
-  fireL :{x:.07,y:.26,b:84 ,o:.60,label:'开火'},
-  fireR :{x:.84,y:.46,b:120,o:.62,label:'开火'},
-  ads   :{x:.70,y:.62,b:76 ,o:.60,label:'开镜'},
-  jump  :{x:.95,y:.56,b:72 ,o:.60,label:'跳跃'},
-  crouch:{x:.86,y:.68,b:72 ,o:.60,label:'蹲下'},
-  reload:{x:.70,y:.42,b:58 ,o:.60,label:'换弹'},
-  swap  :{x:.95,y:.40,b:64 ,o:.55,label:'切枪'},
-  pause :{x:.95,y:.24,b:60 ,o:.50,label:'II'},
+  joy   :{x:.14,y:.62,b:170,o:.50,label:''},        // 左下:移动(左拇指)
+  fireL :{x:.075,y:.275,b:96 ,o:.60,label:'开火'},    // 左上:开火(左食指)
+  pause :{x:.185,y:.275,b:56 ,o:.50,label:'II'},      // 左上:设置/暂停(左食指)
+  ads   :{x:.87,y:.26,b:84 ,o:.60,label:'开镜'},     // 右上:开镜 ADS(右食指)
+  fireR :{x:.85,y:.47,b:110,o:.62,label:'开火'},     // 右中:主开火(右拇指备用)
+  jump  :{x:.93,y:.68,b:84 ,o:.60,label:'跳跃'},     // 右下(右拇指)
+  crouch:{x:.83,y:.70,b:76 ,o:.60,label:'蹲下'},     // 右下(右拇指)
+  swap  :{x:.72,y:.76,b:68 ,o:.55,label:'切枪'},     // 右下(右拇指)
+  reload:{x:.71,y:.62,b:58 ,o:.60,label:'换弹'},     // 右下(右拇指)
   act1  :{x:.45,y:.10,b:56 ,o:.60,label:'改装台'},
   act2  :{x:.56,y:.10,b:56 ,o:.60,label:'下一波'}
 };
 const TNAME={joy:'移动摇杆',fireL:'左侧开火',fireR:'主开火(拇指)',ads:'开镜 ADS',jump:'跳跃',crouch:'蹲下',
   reload:'换弹',swap:'枪/刀切换',pause:'暂停',act1:'改装台 / 关闭',act2:'下一波'};
+if(save.touchLayoutV!==2){save.touchLayout=null;save.touchLayoutV=2;}   // v2 四指键位新默认:一次性重置旧布局(须在下方合并之前)
 const TL={};
 for(const id in TDEF){
   const d=Object.assign({s:1},TDEF[id]);
@@ -2168,7 +2207,9 @@ for(const id in TDEF){
 }
 if(typeof save.touch!=='string'||['auto','on','off'].indexOf(save.touch)<0)save.touch='auto';
 if(typeof save.touchSens!=='number'||!isFinite(save.touchSens))save.touchSens=1;
-save.touchSens=clamp(save.touchSens,.4,2.5);
+save.touchSens=clamp(save.touchSens,.4,4);
+const TOUCH_LOOK=1.6;   // 触屏基础灵敏度比鼠标高 60%:拇指拖动行程短,需要更快的转身速率
+if(!save.touchHold||typeof save.touchHold!=='object')save.touchHold={};   // {ads,crouch}:false=点击立即生效,true=松手解除(按住)
 if(typeof save.tJoyFloat!=='boolean')save.tJoyFloat=false;
 let editing=false,tSel='fireR',tMode='',tK=1;
 const tLayer=$('tLayer'),tBtns=$('tBtns'),tDim=$('tDim'),tEditOv=$('tEdit'),tRot=$('tRotate');
@@ -2246,14 +2287,18 @@ tDown.joy=ev=>{
   if(save.tJoyFloat){const el=$('t_joy');el.style.left=(ev.clientX/innerWidth*100)+'%';el.style.top=(ev.clientY/innerHeight*100)+'%';}
   joyMove(ev);
 };
+function tHoldOn(id){return !!(save.touchHold&&save.touchHold[id]);}   // true=松手解除(按住生效)
 tDown.fireL=()=>{mouseDown=true;wantFire=true;};
 tDown.fireR=()=>{mouseDown=true;wantFire=true;};
 tUps.fireL=()=>{mouseDown=!!tHeld.fireR;};
 tUps.fireR=()=>{mouseDown=!!tHeld.fireL;};
-tDown.ads=()=>{if(equipped!=='gun'){toast('近战武器无法开镜');return;}aiming=!aiming;};
+tDown.ads=()=>{if(equipped!=='gun'){toast('近战武器无法开镜');return;}
+  if(tHoldOn('ads'))aiming=true;else aiming=!aiming;};
+tUps.ads=()=>{if(tHoldOn('ads'))aiming=false;};
 tDown.jump=()=>{keys.Space=true;};
 tUps.jump=()=>{keys.Space=false;};
-tDown.crouch=()=>{keys.ShiftLeft=!keys.ShiftLeft;};
+tDown.crouch=()=>{if(tHoldOn('crouch'))keys.ShiftLeft=true;else keys.ShiftLeft=!keys.ShiftLeft;};
+tUps.crouch=()=>{if(tHoldOn('crouch'))keys.ShiftLeft=false;};
 tDown.reload=()=>{if(!quickOpen)startReload();};
 tDown.swap=()=>{if(!quickOpen)equip(equipped==='gun'?'knife':'gun');};
 tDown.pause=()=>{touchPause();};
@@ -2289,7 +2334,7 @@ addEventListener('pointermove',ev=>{
   if(ev.pointerId!==tLookPid)return;
   const dx=ev.clientX-tLookX,dy=ev.clientY-tLookY;
   tLookX=ev.clientX;tLookY=ev.clientY;
-  if(dx||dy)applyLook(clamp(dx*save.touchSens,-200,200),clamp(dy*save.touchSens,-200,200));
+  if(dx||dy)applyLookRaw(clamp(dx,-300,300)*save.touchSens*TOUCH_LOOK,clamp(dy,-300,300)*save.touchSens*TOUCH_LOOK);
 });
 $('tLook').addEventListener('pointerdown',ev=>{
   if(editing||tMode!=='play')return;
@@ -2350,6 +2395,13 @@ function syncEditor(){
   const se=Math.round(save.touchSens*100);
   $('tSens').value=se;$('tSensV').textContent=se+'%';
   for(const id in TL)$('t_'+id).classList.toggle('sel',id===tSel);
+  const holdable=(tSel==='ads'||tSel==='crouch');   // 行为选项仅对「点按切换」类按键开放
+  $('tHoldRow').classList.toggle('show',holdable);
+  if(holdable){
+    const h=!!save.touchHold[tSel];
+    $('tHoldToggle').classList.toggle('sel',!h);
+    $('tHoldHold').classList.toggle('sel',h);
+  }
   $('tJoyFix').classList.toggle('sel',!save.tJoyFloat);
   $('tJoyFloat').classList.toggle('sel',save.tJoyFloat);
   $('tModeAuto').classList.toggle('sel',save.touch==='auto');
@@ -2360,7 +2412,14 @@ function openEditor(){editing=true;if(!TL[tSel])tSel='fireR';syncEditor();touchV
 function closeEditor(){saveLayout();editing=false;touchVis();}
 $('tSize').addEventListener('input',()=>{TL[tSel].s=clamp(+$('tSize').value/100,.5,2);$('tSizeV').textContent=$('tSize').value+'%';tLayout();});
 $('tOp').addEventListener('input',()=>{TL[tSel].o=clamp(+$('tOp').value/100,.1,1);$('tOpV').textContent=$('tOp').value+'%';tLayout();});
-$('tSens').addEventListener('input',()=>{save.touchSens=clamp(+$('tSens').value/100,.4,2.5);$('tSensV').textContent=$('tSens').value+'%';saveProgress();});
+$('tSens').addEventListener('input',()=>{save.touchSens=clamp(+$('tSens').value/100,.4,4);$('tSensV').textContent=$('tSens').value+'%';saveProgress();});
+function setTouchHold(v){   // 行为:点击立即生效(false=点按切换) / 松手解除(true=按住)
+  if(tSel!=='ads'&&tSel!=='crouch')return;
+  if(!save.touchHold||typeof save.touchHold!=='object')save.touchHold={};
+  save.touchHold[tSel]=v;saveProgress();syncEditor();
+}
+$('tHoldToggle').addEventListener('click',()=>setTouchHold(false));
+$('tHoldHold').addEventListener('click',()=>setTouchHold(true));
 $('tJoyFix').addEventListener('click',()=>{save.tJoyFloat=false;saveProgress();syncEditor();});
 $('tJoyFloat').addEventListener('click',()=>{save.tJoyFloat=true;saveProgress();syncEditor();});
 function setTouchMode(m){save.touch=m;saveProgress();syncTouch();syncEditor();}
@@ -2384,8 +2443,7 @@ function injectBtn(afterId,newId,label,cls){
   if(a)a.insertAdjacentElement('afterend',b);
 }
 function syncTouch(){
-  const coarse=matchMedia('(pointer: coarse)').matches;
-  touchOn=save.touch==='on'||(save.touch!=='off'&&coarse);
+  touchOn=save.touch==='on'||(save.touch!=='off'&&COARSE);
   injectBtn('loBack','tEditBtnLo','触屏键位设置','btn btn-alt btn-sm');
   injectBtn('lobbyBtn','tEditBtnPa','触屏键位','btn btn-alt');
   tMode='';touchVis();
