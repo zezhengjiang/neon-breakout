@@ -62,6 +62,9 @@ canvas{display:block}
 #rdsOv .hring{position:absolute;left:50%;top:50%;width:20vmin;height:20vmin;transform:translate(-50%,-50%);border-radius:50%;
   border:3px solid rgba(255,60,60,.72);box-shadow:0 0 10px rgba(255,60,60,.5);display:none}
 #rdsOv.holo .hring{display:block}
+/* 瞄准镜淡入淡出:opacity 走过渡,visibility 延迟到淡出结束(否则瞬隐) */
+#scopeOv,#rdsOv{opacity:0;visibility:hidden;transition:opacity .15s ease,visibility 0s linear .15s}
+#scopeOv.on,#rdsOv.on{opacity:1;visibility:visible;transition:opacity .15s ease,visibility 0s}
 /* 命中标记:aggie 同款四段斜杠(30×30,每段2×11 单独旋转),保留霓虹辉光 */
 #hitmarker{position:fixed;left:50%;top:50%;width:30px;height:30px;opacity:0;z-index:12;transform:translate(-50%,-50%);pointer-events:none}
 #hitmarker i{position:absolute;width:2px;height:11px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 7px rgba(255,255,255,.85)}
@@ -397,8 +400,8 @@ canvas{display:block}
     </div>
   </div>
   <div id="tRotate"><div class="rr">⟲</div><div class="rt">请横屏游玩</div><div class="rs">NEON BREACH · LANDSCAPE</div></div>
-  <div id="scopeOv" class="hidden"><i class="sl h"></i><i class="sl v"></i><b class="dotc"></b><div id="scopeZoom">4×</div></div>
-  <div id="rdsOv" class="hidden"><div class="frame"></div><div class="glass"></div><div class="hring"></div><div class="rdot"></div></div>
+  <div id="scopeOv"><i class="sl h"></i><i class="sl v"></i><b class="dotc"></b><div id="scopeZoom">3×</div></div>
+  <div id="rdsOv"><div class="frame"></div><div class="glass"></div><div class="hring"></div><div class="rdot"></div></div>
   <div id="banner"><div id="bnTitle"></div><div id="bnSub"></div></div>
   <div id="toast"></div>
   <div id="interOv" class="hidden">
@@ -565,15 +568,15 @@ const CAT_ORDER=['ar','sg','dmr','smg','gl','lmg','rpg','rail','arc'];
    recoilUp=.0068、recoilSide=.0042 是 aggie 核心武器每发基础后座;kick 为 v3 附加后座,
    直接叠加、不参与连发衰减。model 指向 neon 原有程序化枪模,按枪型一一对应复用。 */
 const GUNS={
- rifle:{cat:'ar',name:'Aggie速记英语九式突击步枪',short:'速记九式',sub:'全自动 · 30发',dmg:26,rate:720/60,mag:30,reserve:150,spreadMul:1,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:52,adsLook:.6,pellets:1,auto:true,glow:0x3fe8c5,ui:'#3fe8c5',model:'m4'},
- shotgun:{cat:'sg',name:'破门者霰弹枪',short:'破门者',sub:'9弹丸 · 半自动',dmg:13,rate:82/60,mag:7,reserve:35,spreadMul:.6,spreadAdd:.045,recoilUp:.0068,recoilSide:.0042,kick:.034,fovAds:60,adsLook:.7,pellets:9,auto:false,range:55,glow:0xff6a3a,ui:'#ff6a3a',model:'r870'},
- dmr:{cat:'dmr',name:'长弓精确步枪',short:'长弓',sub:'精确射手 · 半自动',dmg:95,rate:170/60,mag:10,reserve:40,spreadMul:.22,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.024,fovAds:24,adsLook:.3,pellets:1,auto:false,glow:0x9fd8cc,ui:'#9fd8cc',model:'svd'},
- smg:{cat:'smg',name:'蜂群冲锋枪',short:'蜂群',sub:'1080RPM · 50发',dmg:15,rate:1080/60,mag:50,reserve:250,spreadMul:1.5,spreadAdd:.003,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:58,adsLook:.65,pellets:1,auto:true,glow:0x3fe8c5,ui:'#3fe8c5',model:'p90'},
- gl:{cat:'gl',name:'雷公榴弹发射器',short:'雷公',sub:'弧线弹体 · 范围爆炸',dmg:0,rate:52/60,mag:4,reserve:12,spreadMul:.5,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.045,fovAds:60,adsLook:.7,pellets:1,auto:false,launcher:{speed:34,up:2.2,fuse:3.2,dmg:210,rad:5.5,grav:9,fx:1.5,snd:1.5},glow:0xffb03a,ui:'#ffb03a',model:'ak'},
- lmg:{cat:'lmg',name:'铁砧轻机枪',short:'铁砧',sub:'90发弹链 · 全自动',dmg:30,rate:560/60,mag:90,reserve:180,spreadMul:1.35,spreadAdd:.002,recoilUp:.0068,recoilSide:.0042,kick:.004,fovAds:56,adsLook:.6,pellets:1,auto:true,glow:0xffb03a,ui:'#ffb03a',model:'m249'},
- rpg:{cat:'rpg',name:'破城火箭筒',short:'破城',sub:'高速火箭 · 大范围',dmg:0,rate:40/60,mag:1,reserve:5,spreadMul:.4,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.07,fovAds:46,adsLook:.55,pellets:1,auto:false,launcher:{speed:72,up:.35,fuse:4,dmg:340,rad:7,grav:.9,fx:2.3,snd:.8},glow:0xff2ea6,ui:'#ff2ea6',model:'m82'},
- rail:{cat:'rail',name:'雷霆轨道炮',short:'雷霆',sub:'瞬间命中 · 穿透4',dmg:260,rate:46/60,mag:3,reserve:12,spreadMul:.1,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.055,fovAds:20,adsLook:.25,pierce:4,pellets:1,auto:false,glow:0x58d8ff,ui:'#58d8ff',model:'awm'},
- arc:{cat:'arc',name:'惊蛰电弧枪',short:'惊蛰',sub:'命中跳电 ×2',dmg:16,rate:780/60,mag:80,reserve:160,spreadMul:.3,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:60,adsLook:.7,chain:2,chainR:9,range:42,pellets:1,auto:true,glow:0x7fd8f0,ui:'#7fd8f0',model:'mp5'},
+ rifle:{cat:'ar',name:'M4A1 CARBINE',short:'M4A1',sub:'全自动 · 30发',dmg:26,rate:720/60,mag:30,reserve:150,spreadMul:1,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:52,adsLook:.6,pellets:1,auto:true,glow:0x3fe8c5,ui:'#3fe8c5',model:'m4',optic:'dot'},
+ shotgun:{cat:'sg',name:'M870 TACTICAL',short:'M870',sub:'9弹丸 · 半自动',dmg:13,rate:82/60,mag:7,reserve:35,spreadMul:.6,spreadAdd:.045,recoilUp:.0068,recoilSide:.0042,kick:.034,fovAds:60,adsLook:.7,pellets:9,auto:false,range:55,glow:0xff6a3a,ui:'#ff6a3a',model:'r870',optic:'dot'},
+ dmr:{cat:'dmr',name:'SVD DRAGUNOV',short:'SVD',sub:'精确射手 · 半自动',dmg:95,rate:170/60,mag:10,reserve:40,spreadMul:.22,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.024,fovAds:24,adsLook:.3,pellets:1,auto:false,glow:0x9fd8cc,ui:'#9fd8cc',model:'svd',optic:'scope'},
+ smg:{cat:'smg',name:'FN P90',short:'P90',sub:'1080RPM · 50发',dmg:15,rate:1080/60,mag:50,reserve:250,spreadMul:1.5,spreadAdd:.003,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:58,adsLook:.65,pellets:1,auto:true,glow:0x3fe8c5,ui:'#3fe8c5',model:'p90',optic:'dot'},
+ gl:{cat:'gl',name:'M320 GL',short:'M320',sub:'弧线弹体 · 范围爆炸',dmg:0,rate:52/60,mag:4,reserve:12,spreadMul:.5,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.045,fovAds:60,adsLook:.7,pellets:1,auto:false,launcher:{speed:34,up:2.2,fuse:3.2,dmg:210,rad:5.5,grav:9,fx:1.5,snd:1.5},glow:0xffb03a,ui:'#ffb03a',model:'ak',optic:'holo'},
+ lmg:{cat:'lmg',name:'M249 SAW',short:'M249',sub:'90发弹链 · 全自动',dmg:30,rate:560/60,mag:90,reserve:180,spreadMul:1.35,spreadAdd:.002,recoilUp:.0068,recoilSide:.0042,kick:.004,fovAds:56,adsLook:.6,pellets:1,auto:true,glow:0xffb03a,ui:'#ffb03a',model:'m249',optic:'holo'},
+ rpg:{cat:'rpg',name:'RPG-7',short:'RPG-7',sub:'高速火箭 · 大范围',dmg:0,rate:40/60,mag:1,reserve:5,spreadMul:.4,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.07,fovAds:46,adsLook:.55,pellets:1,auto:false,launcher:{speed:72,up:.35,fuse:4,dmg:340,rad:7,grav:.9,fx:2.3,snd:.8},glow:0xff2ea6,ui:'#ff2ea6',model:'m82',optic:'holo'},
+ rail:{cat:'rail',name:'LANCE-260',short:'LANCE',sub:'瞬间命中 · 穿透4',dmg:260,rate:46/60,mag:3,reserve:12,spreadMul:.1,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.055,fovAds:20,adsLook:.25,pierce:4,pellets:1,auto:false,glow:0x58d8ff,ui:'#58d8ff',model:'awm',optic:'scope'},
+ arc:{cat:'arc',name:'ARC-16',short:'ARC-16',sub:'命中跳电 ×2',dmg:16,rate:780/60,mag:80,reserve:160,spreadMul:.3,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:60,adsLook:.7,chain:2,chainR:9,range:42,pellets:1,auto:true,glow:0x7fd8f0,ui:'#7fd8f0',model:'mp5',optic:'dot'},
 };
 const GUN_LIST=Object.keys(GUNS);   // 数字键 1-9 的顺序(与 aggie 武器栏一致)
 const KNIVES={
@@ -596,6 +599,7 @@ function gunStats(id){
     pellets:g.pellets,auto:g.auto,
     aimSpeed:10,adsFov:g.fovAds,adsLook:g.adsLook,   // aimSpeed=10 → 开镜 0.18s(aggie 常量)
     kick:g.kick||0,crouchRecoil:.55,
+    optic:g.optic||'dot',
     range:g.range||0,launcher:g.launcher||null,
     pierce:g.pierce||0,chain:g.chain||0,chainR:g.chainR||0};
 }
@@ -1453,7 +1457,7 @@ function lineOfSight(a,b){
   return !hit;
 }
 function chainArc(from,e0,dmg,jumps,radius){
-  /* 惊蛰电弧:命中后向半径内最近敌人连锁,每跳伤害 ×0.6 */
+  /* ARC-16 电弧:命中后向半径内最近敌人连锁,每跳伤害 ×0.6 */
   let src=from.clone(),cur=dmg;
   const seen=new Set([e0]);
   for(let i=0;i<jumps;i++){
@@ -1834,12 +1838,13 @@ function renderDetail(){
   if(s.launcher)spec=` · 弹体 ${s.launcher.speed}m/s · 爆炸 ${s.launcher.dmg}(${s.launcher.rad}m)`;
   else if(s.pierce)spec=` · 穿透 ×${s.pierce}`;
   else if(s.chain)spec=` · 连锁跳电 ×${s.chain}`;
+  const oc=s.optic==='scope'?`倍镜 ${Math.round(75/s.adsFov)}×`:s.optic==='holo'?'全息镜':'红点镜';
   $('detBars').innerHTML=
     barRow('伤害',Math.min(100,s.dmg*s.pellets/340*100),g.ui)+
     barRow('射速',Math.min(100,s.rate/18*100),g.ui)+
     barRow('弹匣',Math.min(100,s.mag/90*100),g.ui)+
     barRow('稳定',(1-Math.min(1,(s.recoilUp+s.kick)/.09))*100,g.ui)+
-    `<div class="cstat">伤害 ${dmgShow} · ${Math.round(s.rate*60)} RPM · 弹匣 ${s.mag}+${s.reserve} · ${s.auto?'全自动':'半自动'} · 换弹 ${s.reload.toFixed(1)}s/空仓 ${s.reloadEmpty.toFixed(1)}s${spec}</div>`;
+    `<div class="cstat">伤害 ${dmgShow} · ${Math.round(s.rate*60)} RPM · 弹匣 ${s.mag}+${s.reserve} · ${s.auto?'全自动':'半自动'} · 瞄具 ${oc} · 换弹 ${s.reload.toFixed(1)}s/空仓 ${s.reloadEmpty.toFixed(1)}s${spec}</div>`;
 }
 function renderKnives(){
   const box=$('knifeCards');box.innerHTML='';
@@ -1940,10 +1945,19 @@ function updateHUD(){
   if(pw!==hudC.pw){$('pWave').textContent=pw;hudC.pw=pw;}
   if(ps!==hudC.ps){$('pScore').textContent=ps;hudC.ps=ps;}
   if(pk!==hudC.pk){$('pKills').textContent=pk;hudC.pk=pk;}
-  /* 无倍镜系统(aggie 无瞄具改装):红点/倍镜覆盖层恒隐 */
-  if(hudC.sc!==true){scopeOv.classList.add('hidden');rdsOv.classList.add('hidden');hudC.sc=true;}
+  /* 瞄准镜:每把枪内置瞄具(optic 字段)。SVD/LANCE-260 走倍镜覆盖层(带倍率刻字),
+     其余走红点/全息覆盖层;开镜(aimT>.5)淡入、松镜淡出。倍镜开镜时隐藏枪模。 */
   const ads=aimT>.5&&equipped==='gun'&&state==='playing';
-  const chs=(equipped==='knife'||ads)?'0':(1-aimT*.9).toFixed(2);
+  const o=curStats?curStats.optic:'dot';
+  const sc=ads&&o==='scope',rd=ads&&(o==='dot'||o==='holo');
+  if(sc!==hudC.sc){scopeOv.classList.toggle('on',sc);hudC.sc=sc;}
+  if(rd!==hudC.rd){rdsOv.classList.toggle('on',rd);hudC.rd=rd;}
+  const ho=o==='holo';
+  if(ho!==hudC.ho){rdsOv.classList.toggle('holo',ho);hudC.ho=ho;}
+  const sz=Math.round(75/(curStats?curStats.adsFov:75))+'×';
+  if(sz!==hudC.sz){$('scopeZoom').textContent=sz;hudC.sz=sz;}
+  if(equipped==='gun'&&gunGroup)gunGroup.visible=!sc;   // 倍镜视野内不显示枪身
+  const chs=(equipped==='knife'||(ads&&(sc||rd)))?'0':(1-aimT*.9).toFixed(2);
   if(chs!==hudC.chs){ch.style.opacity=chs;hudC.chs=chs;}
   /* aggie 式武器栏:1-9 显示九把枪,当前高亮,弹药枯竭置灰 */
   if(hudC.gun!==loadout.gun||hudC.eq!==equipped||hudC.am!==ammo){
