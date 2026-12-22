@@ -62,15 +62,14 @@ canvas{display:block}
 #rdsOv .hring{position:absolute;left:50%;top:50%;width:20vmin;height:20vmin;transform:translate(-50%,-50%);border-radius:50%;
   border:3px solid rgba(255,60,60,.72);box-shadow:0 0 10px rgba(255,60,60,.5);display:none}
 #rdsOv.holo .hring{display:block}
-#hitmarker{position:fixed;left:50%;top:50%;width:26px;height:26px;opacity:0;z-index:12;transform:translate(-50%,-50%) rotate(45deg);pointer-events:none}
-#hitmarker i{position:absolute;background:#fff;box-shadow:0 0 7px #fff}
-#hitmarker i:nth-child(1){left:-9px;top:12px;width:11px;height:2px}
-#hitmarker i:nth-child(2){right:-9px;top:12px;width:11px;height:2px}
-#hitmarker i:nth-child(3){top:-9px;left:12px;width:2px;height:11px}
-#hitmarker i:nth-child(4){bottom:-9px;left:12px;width:2px;height:11px}
-#hitmarker.show{animation:hm .18s ease-out forwards}
-#hitmarker.kill i{background:var(--red);box-shadow:0 0 9px var(--red)}
-@keyframes hm{0%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1.3)}100%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(.9)}}
+/* 命中标记:aggie 同款四段斜杠(30×30,每段2×11 单独旋转),保留霓虹辉光 */
+#hitmarker{position:fixed;left:50%;top:50%;width:30px;height:30px;opacity:0;z-index:12;transform:translate(-50%,-50%);pointer-events:none}
+#hitmarker i{position:absolute;width:2px;height:11px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 7px rgba(255,255,255,.85)}
+#hitmarker i:nth-child(1){left:3px;top:0;transform:rotate(-45deg)}
+#hitmarker i:nth-child(2){right:3px;top:0;transform:rotate(45deg)}
+#hitmarker i:nth-child(3){left:3px;bottom:0;transform:rotate(45deg)}
+#hitmarker i:nth-child(4){right:3px;bottom:0;transform:rotate(-45deg)}
+#hitmarker.kill i{background:var(--red);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 9px var(--red);width:3px}
 #hpWrap{position:fixed;left:28px;bottom:28px;z-index:12}
 .hpTop{display:flex;align-items:baseline;gap:14px;margin-bottom:7px}
 #hpNum{font-size:36px;color:#eef7f4;line-height:1}
@@ -84,6 +83,15 @@ canvas{display:block}
 #resNum{font-size:18px;color:var(--dim)}
 #ammoWrap.low #ammoNum{color:var(--red);animation:blink .5s steps(2) infinite}
 #wpnName{color:#c9e8e0;font-weight:700;letter-spacing:.12em;font-size:14px;margin-bottom:4px}
+/* aggie 式武器栏:1-9 九式,当前高亮、空仓置灰 */
+#wbar{display:flex;gap:3px;margin-top:5px;pointer-events:none}
+#wbar span{display:flex;flex-direction:column;align-items:center;min-width:26px;padding:2px 3px 3px;
+  background:rgba(10,18,22,.62);border:1px solid rgba(120,160,160,.22);border-radius:4px;
+  color:#7f9a96;font-size:9px;line-height:1.15;opacity:.72;transition:.15s}
+#wbar span i{font-style:normal;font-family:'Orbitron',var(--cjk);font-size:9px;opacity:.7}
+#wbar span b{font-weight:700;letter-spacing:.04em;font-size:10px}
+#wbar span.on{opacity:1;color:#0a1416;background:var(--teal);border-color:var(--teal);box-shadow:0 0 10px rgba(63,232,197,.55)}
+#wbar span.out{opacity:1;color:#fff;background:rgba(255,70,85,.85);border-color:#ff4655}
 .swHint{font-size:11px;color:#4c6a66;letter-spacing:.18em;margin-top:5px}
 #sprintTag{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:12;font-size:13px;letter-spacing:.5em;color:var(--amber);text-shadow:0 0 12px rgba(255,176,58,.7);font-weight:700}
 #hurt{position:fixed;inset:0;z-index:9;opacity:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(255,35,35,.6) 100%)}
@@ -304,7 +312,7 @@ canvas{display:block}
 #tRotate .rt{font-family:'ZCOOL QingKe HuangYou',var(--cjk);font-size:26px;letter-spacing:.3em}
 #tRotate .rs{font-size:12px;letter-spacing:.4em;color:var(--dim)}
 @media (orientation:portrait){#tRotate.on{display:flex}}
-/* 手机/窄窗:军械库与波间改装台改纵向堆叠、弹窗按钮可换行(桌面布局不受影响) */
+/* 手机/窄窗:军械库改纵向堆叠、弹窗按钮可换行(桌面布局不受影响) */
 @media (max-width:900px){
   .loCols3{flex-direction:column;gap:16px}
   .loCol.guns,.loCol.knives{width:100%}
@@ -354,7 +362,8 @@ canvas{display:block}
     <div id="ammoWrap">
       <div id="wpnName">M4A1 · 突击步枪</div>
       <div class="ammoLine"><span class="num" id="ammoNum">30</span><span class="num" id="resNum">/ 360</span></div>
-      <div class="swHint">[1] 枪 · [2] 刀 · [Q] 切换 · 波间按 B 改装</div>
+      <div id="wbar"></div>
+      <div class="swHint">[1-9] 九式切枪 · [V] 刀 · [滚轮] 循环</div>
     </div>
     <div id="hurt"></div><div id="lowhp"></div>
   </div>
@@ -397,21 +406,20 @@ canvas{display:block}
       <div class="ioTitle">区 域 净 空</div>
       <div class="ioSub">第 <span class="num" id="ioWave">2</span> 波即将来袭 · 敌机 ×<span class="num" id="ioNext">8</span> · 整备时间由你掌控</div>
       <div class="ioKeys">
-        <span><span class="kbd">B</span> 改装台(换枪+配件)</span>
-        <span><span class="kbd">1 / 2</span> 枪 / 刀</span>
+        <span><span class="kbd">1-9</span> 九式切枪 · <span class="kbd">V</span> 战术刀</span>
+        <span><span class="kbd">滚轮</span> 循环切枪</span>
         <span class="kEnter">ENTER 开始下一波 ▸</span>
       </div>
     </div>
   </div>
   <div id="quickOv" class="hidden">
     <div class="qPanel">
-      <div class="qTitle" id="qTitle">◤ 波间改装台</div>
+      <div class="qTitle" id="qTitle">◤ 军械库</div>
       <div class="qRow" id="qGunRow"></div>
-      <div class="qLbl">配件 · 当前枪械即时改装</div>
-      <div class="qAtt" id="qAttBox"></div>
       <div class="qLbl">战术刀</div>
+      <div class="qAtt hidden" id="qAttBox"></div>
       <div class="qRow" id="qKnifeRow"></div>
-      <div class="qHint">W/S 选择行 · A/D 切换 · 即时生效 · B 关闭 · ENTER 开始下一波</div>
+      <div class="qHint">W/S 选择行 · A/D 切换 · 游戏中按 1-9 直切 · ENTER 开始下一波</div>
     </div>
   </div>
   <div id="menu" class="overlay">
@@ -422,7 +430,7 @@ canvas{display:block}
         <div class="tSide">
           <div class="en">NEON BREACH</div>
           <div class="tag">3D 生存射击 · 无尽波次协议</div>
-          <div class="desc">深空哨站失守,无人机群正在逼近。<br>攒下积分,解锁名枪与配件。</div>
+          <div class="desc">深空哨站失守,无人机群正在逼近。<br>九式武器全数解锁,弹道与手感各不相同。</div>
         </div>
       </div>
       <div class="brief">
@@ -437,9 +445,9 @@ canvas{display:block}
           <div class="krow"><span class="kbd">W A S D</span><span class="d">移动</span><span class="kbd">空格</span><span>跳跃</span></div>
           <div class="krow"><span class="kbd">W ×2</span><span class="d">双击冲刺</span><span class="kbd">SHIFT</span><span>蹲下(减后坐)</span></div>
           <div class="krow"><span class="kbd">左键</span><span class="d">射击/挥刀</span><span class="kbd">右键</span><span>开镜</span></div>
-          <div class="krow"><span class="kbd">滚轮</span><span class="d">倍镜调倍</span><span class="kbd">R</span><span>换弹</span></div>
-          <div class="krow"><span class="kbd">B</span><span class="d">波间改装台</span><span class="kbd">ENTER</span><span>开始下一波</span></div>
-          <div class="krow"><span class="kbd">1/2/Q</span><span class="d">枪/刀切换</span><span class="kbd">M</span><span>音乐开关</span></div>
+          <div class="krow"><span class="kbd">滚轮</span><span class="d">循环切枪</span><span class="kbd">R</span><span>换弹</span></div>
+          <div class="krow"><span class="kbd">1-9</span><span class="d">九式直切</span><span class="kbd">ENTER</span><span>开始下一波</span></div>
+          <div class="krow"><span class="kbd">V</span><span class="d">战术刀切换</span><span class="kbd">M</span><span>音乐开关</span></div>
         </div>
         <div class="panel">
           <h3>◤ 战绩档案</h3>
@@ -469,7 +477,7 @@ canvas{display:block}
       </div>
       <div class="loCols3">
         <div class="loCol guns"><h3>◤ 武器库</h3><div id="gunList"></div></div>
-        <div class="loCol detail"><h3>◤ 改装台</h3><div id="detTitle"></div><div id="detBars" class="cbars"></div><div id="attRows"></div></div>
+        <div class="loCol detail"><h3>◤ 枪械详情</h3><div id="detTitle"></div><div id="detBars" class="cbars"></div></div>
         <div class="loCol knives"><h3>◤ 战术刀</h3><div id="knifeCards" class="cards col1"></div></div>
       </div>
       <div class="loFoot">
@@ -549,103 +557,49 @@ function loadSave(){
 function saveProgress(){try{localStorage.setItem('nbSave',JSON.stringify(save));}catch(e){}}
 let save=loadSave();
 
-/* ================= 武器表 ================= */
-const CATS={ar:'突击步枪',smg:'冲锋枪',sg:'霰弹枪',dmr:'射手步枪',sn:'狙击枪',lmg:'轻机枪'};
-const CAT_ORDER=['ar','smg','sg','dmr','sn','lmg'];
+/* ================= 武器表(aggie-3a 枪械系统整体移植) ================= */
+const CATS={ar:'突击',sg:'霰弹',dmr:'精确',smg:'冲锋',gl:'榴弹',lmg:'机枪',rpg:'火箭',rail:'轨道',arc:'电弧'};
+const CAT_ORDER=['ar','sg','dmr','smg','gl','lmg','rpg','rail','arc'];
+/* 数值逐项照搬 aggie-3a v3 武器库(js/v3-mod.js WEAPONS):
+   dmg/rpm/mag/reserve/pellets/spreadMul/spreadAdd/fovAds/adsLook/kick/launcher/pierce/chain/range。
+   recoilUp=.0068、recoilSide=.0042 是 aggie 核心武器每发基础后座;kick 为 v3 附加后座,
+   直接叠加、不参与连发衰减。model 指向 neon 原有程序化枪模,按枪型一一对应复用。 */
 const GUNS={
- m4:{cat:'ar',name:'M4A1',sub:'卡宾突击步枪',dmg:24,rate:800/60,mag:30,reserve:360,spread:.013,recoilUp:.013,recoilSide:.004,reload:1.6,pellets:1,auto:true,unlock:0,glow:0x3fe8c5,ui:'#3fe8c5',model:'m4',kick:1},
- ak:{cat:'ar',name:'AK-47',sub:'突击步枪 7.62',dmg:33,rate:600/60,mag:30,reserve:360,spread:.019,recoilUp:.026,recoilSide:.007,reload:1.9,pellets:1,auto:true,unlock:2000,glow:0xffb03a,ui:'#ffb03a',model:'ak',kick:1.3},
- mp5:{cat:'smg',name:'MP5',sub:'冲锋枪 9mm',dmg:17,rate:800/60,mag:30,reserve:450,spread:.017,recoilUp:.009,recoilSide:.003,reload:1.5,pellets:1,auto:true,unlock:1000,glow:0x3fe8c5,ui:'#3fe8c5',model:'mp5',kick:.7},
- p90:{cat:'smg',name:'P90',sub:'PDW 5.7mm',dmg:15,rate:900/60,mag:50,reserve:500,spread:.019,recoilUp:.008,recoilSide:.003,reload:2.0,pellets:1,auto:true,unlock:4500,glow:0x9fd8cc,ui:'#9fd8cc',model:'p90',kick:.6},
- r870:{cat:'sg',name:'S686',sub:'双管霰弹枪',dmg:45,rate:.8,mag:2,reserve:200,spread:.035,recoilUp:.08,recoilSide:.02,reload:2.6,pellets:8,auto:false,unlock:3000,glow:0xff6a3a,ui:'#ff6a3a',model:'r870',kick:2.4,noAtt:['mag']},
- spas:{cat:'sg',name:'JACK-12',sub:'全自动霰弹枪',dmg:16,rate:6,mag:20,reserve:240,spread:.045,recoilUp:.04,recoilSide:.015,reload:2.4,pellets:8,auto:true,unlock:7000,glow:0xff6a3a,ui:'#ff6a3a',model:'spas',kick:1.8,magMul:1.5},
- svd:{cat:'dmr',name:'SVD',sub:'射手步枪 7.62',dmg:85,rate:3,mag:10,reserve:150,spread:.02,recoilUp:.03,recoilSide:.008,reload:2.0,pellets:1,auto:false,unlock:5000,glow:0x9fd8cc,ui:'#9fd8cc',model:'svd',kick:1.8},
- mk14:{cat:'dmr',name:'MK14',sub:'战斗射手步枪',dmg:45,rate:650/60,mag:20,reserve:280,spread:.017,recoilUp:.022,recoilSide:.007,reload:1.8,pellets:1,auto:true,unlock:9000,glow:0x3fe8c5,ui:'#3fe8c5',model:'mk14',kick:1.4},
- awm:{cat:'sn',name:'AWM',sub:'栓动狙击步枪',dmg:230,rate:.8,mag:5,reserve:25,spread:.03,recoilUp:.08,recoilSide:.02,reload:2.8,pellets:1,auto:false,unlock:6000,glow:0xff2ea6,ui:'#ff2ea6',model:'awm',kick:3},
- m82:{cat:'sn',name:'M82',sub:'反器材狙击 .50',dmg:150,rate:1.6,mag:10,reserve:40,spread:.028,recoilUp:.09,recoilSide:.025,reload:2.6,pellets:1,auto:false,unlock:12000,glow:0xff2ea6,ui:'#ff2ea6',model:'m82',kick:3.4},
- m249:{cat:'lmg',name:'M249',sub:'班用机枪 5.56',dmg:21,rate:850/60,mag:100,reserve:300,spread:.022,recoilUp:.012,recoilSide:.005,reload:3.4,pellets:1,auto:true,unlock:8000,glow:0xffb03a,ui:'#ffb03a',model:'m249',kick:1.1},
+ rifle:{cat:'ar',name:'Aggie速记英语九式突击步枪',short:'速记九式',sub:'全自动 · 30发',dmg:26,rate:720/60,mag:30,reserve:150,spreadMul:1,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:52,adsLook:.6,pellets:1,auto:true,glow:0x3fe8c5,ui:'#3fe8c5',model:'m4'},
+ shotgun:{cat:'sg',name:'破门者霰弹枪',short:'破门者',sub:'9弹丸 · 半自动',dmg:13,rate:82/60,mag:7,reserve:35,spreadMul:.6,spreadAdd:.045,recoilUp:.0068,recoilSide:.0042,kick:.034,fovAds:60,adsLook:.7,pellets:9,auto:false,range:55,glow:0xff6a3a,ui:'#ff6a3a',model:'r870'},
+ dmr:{cat:'dmr',name:'长弓精确步枪',short:'长弓',sub:'精确射手 · 半自动',dmg:95,rate:170/60,mag:10,reserve:40,spreadMul:.22,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.024,fovAds:24,adsLook:.3,pellets:1,auto:false,glow:0x9fd8cc,ui:'#9fd8cc',model:'svd'},
+ smg:{cat:'smg',name:'蜂群冲锋枪',short:'蜂群',sub:'1080RPM · 50发',dmg:15,rate:1080/60,mag:50,reserve:250,spreadMul:1.5,spreadAdd:.003,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:58,adsLook:.65,pellets:1,auto:true,glow:0x3fe8c5,ui:'#3fe8c5',model:'p90'},
+ gl:{cat:'gl',name:'雷公榴弹发射器',short:'雷公',sub:'弧线弹体 · 范围爆炸',dmg:0,rate:52/60,mag:4,reserve:12,spreadMul:.5,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.045,fovAds:60,adsLook:.7,pellets:1,auto:false,launcher:{speed:34,up:2.2,fuse:3.2,dmg:210,rad:5.5,grav:9,fx:1.5,snd:1.5},glow:0xffb03a,ui:'#ffb03a',model:'ak'},
+ lmg:{cat:'lmg',name:'铁砧轻机枪',short:'铁砧',sub:'90发弹链 · 全自动',dmg:30,rate:560/60,mag:90,reserve:180,spreadMul:1.35,spreadAdd:.002,recoilUp:.0068,recoilSide:.0042,kick:.004,fovAds:56,adsLook:.6,pellets:1,auto:true,glow:0xffb03a,ui:'#ffb03a',model:'m249'},
+ rpg:{cat:'rpg',name:'破城火箭筒',short:'破城',sub:'高速火箭 · 大范围',dmg:0,rate:40/60,mag:1,reserve:5,spreadMul:.4,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.07,fovAds:46,adsLook:.55,pellets:1,auto:false,launcher:{speed:72,up:.35,fuse:4,dmg:340,rad:7,grav:.9,fx:2.3,snd:.8},glow:0xff2ea6,ui:'#ff2ea6',model:'m82'},
+ rail:{cat:'rail',name:'雷霆轨道炮',short:'雷霆',sub:'瞬间命中 · 穿透4',dmg:260,rate:46/60,mag:3,reserve:12,spreadMul:.1,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.055,fovAds:20,adsLook:.25,pierce:4,pellets:1,auto:false,glow:0x58d8ff,ui:'#58d8ff',model:'awm'},
+ arc:{cat:'arc',name:'惊蛰电弧枪',short:'惊蛰',sub:'命中跳电 ×2',dmg:16,rate:780/60,mag:80,reserve:160,spreadMul:.3,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:60,adsLook:.7,chain:2,chainR:9,range:42,pellets:1,auto:true,glow:0x7fd8f0,ui:'#7fd8f0',model:'mp5'},
 };
+const GUN_LIST=Object.keys(GUNS);   // 数字键 1-9 的顺序(与 aggie 武器栏一致)
 const KNIVES={
  tac:{name:'战术军刀',sub:'制式近战',dmg:55,range:3.2,rate:2.2,unlock:0,glow:0x9fd8cc,ui:'#9fd8cc',desc:'均衡 · 快速挥斩'},
  plasma:{name:'等离子刃',sub:'能量切割',dmg:95,range:3.6,rate:2.4,unlock:2500,glow:0x3fe8c5,ui:'#3fe8c5',desc:'高温刃 · 熔穿装甲'},
  hf:{name:'高频周波刃',sub:'振动巨刃',dmg:150,range:4.4,rate:2.8,unlock:6500,glow:0xff2ea6,ui:'#ff2ea6',desc:'大范围横扫 · 一击重创'},
 };
 const ALLW=[...Object.values(GUNS),...Object.values(KNIVES)];
-let loadout={gun:'m4',knife:'tac'};
-let curGun=GUNS.m4,curKnife=KNIVES.tac,curStats=null,equipped='gun';
+let loadout={gun:'rifle',knife:'tac'};
+let curGun=GUNS.rifle,curKnife=KNIVES.tac,curStats=null,equipped='gun';
 let toasted=new Set();
-let zoomLevel=4,zoomIdx=1;
 
-/* ================= 配件 ================= */
-const ATT_SLOTS=[
- {key:'muzzle',label:'枪口',opts:{none:'无',flash:'消焰器',supp:'消音器',comp:'制退器'}},
- {key:'barrel',label:'枪管',opts:{none:'标准',long:'长枪管',short:'短枪管'}},
- {key:'optic',label:'瞄具',opts:{none:'机瞄',dot:'红点',holo:'全息',x2:'2×镜',x4:'4×镜',x8:'8×镜'}},
- {key:'stock',label:'枪托',opts:{none:'无',tac:'战术枪托',heavy:'重型枪托'}},
- {key:'mag',label:'弹匣',opts:{none:'标准',ext:'扩容',quick:'快速',extq:'扩容+快速'}},
- {key:'under',label:'下挂',opts:{none:'无',bipod:'两脚架',laser:'激光'}},
- {key:'grip',label:'握把',opts:{none:'无',vert:'垂直握把',angled:'斜握把',thumb:'拇指握把'}},
-];
-function attDefault(id){
-  const oc={ar:'dot',smg:'dot',sg:'none',sn:'x4',lmg:'none',dmr:'x2'}[GUNS[id].cat];
-  return {muzzle:'none',barrel:'none',optic:oc,stock:'none',mag:'none',under:'none',grip:'none'};
-}
-function getAtt(id){
-  const a=Object.assign(attDefault(id),save.att[id]||{});
-  const na=GUNS[id].noAtt;
-  if(na)na.forEach(k=>{a[k]='none';});
-  return a;
-}
+/* ================= 枪械数值(aggie:每把独立 fovAds/adsLook,无配件系统) ================= */
 function gunStats(id){
-  const g=GUNS[id],a=getAtt(id);
-  const s={dmg:g.dmg,rate:g.rate,mag:g.mag,reserve:g.reserve,spread:g.spread,
-    recoilUp:g.recoilUp,recoilSide:g.recoilSide,reload:g.reload,pellets:g.pellets,auto:g.auto};
-  s.aimSpeed=10;s.adsFov=68;s.adsSpread=g.spread*.5;s.hipMul=1;s.crouchRecoil=.55;s.zoomable=false;
-  if(a.muzzle==='flash'){s.spread*=.95;s.recoilUp*=.95;}
-  if(a.muzzle==='supp'){s.spread*=.9;s.recoilUp*=.9;}
-  if(a.muzzle==='comp'){s.recoilUp*=.8;s.spread*=1.05;}
-  if(a.barrel==='long'){s.spread*=.85;s.aimSpeed*=.9;}
-  if(a.barrel==='short'){s.spread*=1.15;s.aimSpeed*=1.15;s.recoilUp*=.95;}
-  switch(a.optic){
-    case 'dot':s.adsFov=55;s.adsSpread=.0009;break;
-    case 'holo':s.adsFov=57;s.adsSpread=.001;s.aimSpeed*=1.05;break;
-    case 'x2':s.adsFov=37;s.adsSpread=.0006;s.aimSpeed*=.92;s.zoomable=true;break;
-    case 'x4':s.adsFov=19;s.adsSpread=.0003;s.aimSpeed*=.82;s.zoomable=true;break;
-    case 'x8':s.adsFov=10;s.adsSpread=0;s.aimSpeed*=.72;s.zoomable=true;break;
-  }
-  if(a.stock==='tac'){s.recoilUp*=.85;s.aimSpeed*=.95;}
-  if(a.stock==='heavy'){s.recoilUp*=.7;s.recoilSide*=.8;s.aimSpeed*=.8;}
-  if(a.mag==='ext'){s.mag=Math.round(s.mag*(g.magMul||1.4));s.reload*=1.1;}
-  if(a.mag==='quick'){s.reload*=.7;}
-  if(a.mag==='extq'){s.mag=Math.round(s.mag*(g.magMul||1.4));s.reload*=.85;}
-  if(a.under==='bipod')s.crouchRecoil=.35;
-  if(a.under==='laser')s.hipMul=.75;
-  if(a.grip==='vert')s.recoilUp*=.8;
-  if(a.grip==='angled')s.recoilSide*=.7;
-  if(a.grip==='thumb')s.aimSpeed*=1.2;
-  return s;
+  const g=GUNS[id];
+  return {dmg:g.dmg,rate:g.rate,mag:g.mag,reserve:g.reserve,
+    spreadMul:g.spreadMul,spreadAdd:g.spreadAdd,
+    recoilUp:g.recoilUp,recoilSide:g.recoilSide,
+    reload:2.1,reloadEmpty:2.72,            // aggie 核心换弹:常规 2.1s、空仓 2.72s(W_/G_)
+    pellets:g.pellets,auto:g.auto,
+    aimSpeed:10,adsFov:g.fovAds,adsLook:g.adsLook,   // aimSpeed=10 → 开镜 0.18s(aggie 常量)
+    kick:g.kick||0,crouchRecoil:.55,
+    range:g.range||0,launcher:g.launcher||null,
+    pierce:g.pierce||0,chain:g.chain||0,chainR:g.chainR||0};
 }
-function syncZoom(){
-  const o=getAtt(loadout.gun).optic;
-  zoomLevel=o==='x8'?8:o==='x4'?4:2;
-  zoomIdx=[2,4,8].indexOf(zoomLevel);if(zoomIdx<0)zoomIdx=1;
-}
-function adsFovVal(){
-  const o=getAtt(loadout.gun).optic;
-  if(o==='dot')return 55;if(o==='holo')return 57;
-  if(curStats&&curStats.zoomable)return 75/zoomLevel;
-  return 68;
-}
-function adsSpreadVal(){
-  const o=getAtt(loadout.gun).optic;
-  if(o==='dot')return .0009;if(o==='holo')return .001;
-  if(curStats&&curStats.zoomable)return zoomLevel>=8?0:zoomLevel>=4?.0003:.0006;
-  return curStats.spread*.5;
-}
-function opticLabel(){
-  const o=getAtt(loadout.gun).optic;
-  return {none:'',dot:' ◎红点',holo:' ◎全息',x2:' ◎2×',x4:' ◎'+zoomLevel+'×',x8:' ◎'+zoomLevel+'×'}[o];
-}
+function adsFovVal(){return curStats?curStats.adsFov:68;}
 
 /* ================= 音频 ================= */
 let AC=null,master=null,noiseBuf=null;
@@ -697,7 +651,8 @@ function tone(freq,dur,vol,type,slide,delay){
 }
 const SFX={
   shootSnd(m){
-    if(m==='mp5'||m==='p90'){noise(.06,2000,.8,.25);tone(190,.05,.15,'square',70);}
+    if(m==='launcher'){noise(.28,600,.6,.5,'lowpass',130);tone(72,.24,.4,'sine',34);noise(.1,2400,.8,.18,'highpass');}
+    else if(m==='mp5'||m==='p90'){noise(.06,2000,.8,.25);tone(190,.05,.15,'square',70);}
     else if(m==='r870'||m==='spas'){noise(.2,700,.5,.5,'lowpass',140);tone(90,.18,.4,'sine',40);tone(400,.05,.15,'square',90);}
     else if(m==='awm'||m==='m82'||m==='svd'){noise(.16,2400,.7,.45,'bandpass',200);tone(220,.2,.3,'square',35);}
     else if(m==='m249'){noise(.08,1500,.7,.3);tone(170,.06,.2,'square',60);}
@@ -739,6 +694,7 @@ const SFX={
     }
   },
   empty(){tone(1400,.04,.08,'square');},
+  explosion(){noise(.5,700,.7,.5,'lowpass',90);tone(60,.45,.45,'sine',26);noise(.2,3000,.9,.2,'highpass');},
   hit(){tone(960,.05,.11,'square',700);},
   kill(){noise(.45,800,.6,.45,'lowpass',120);tone(110,.4,.35,'sine',40);tone(520,.12,.1,'square',180);},
   hurt(){tone(220,.2,.28,'sawtooth',80);noise(.15,500,1,.18,'lowpass');},
@@ -1016,18 +972,17 @@ const MAT={
     (如 models/m4.glb),需通过 HTTP 服务访问(如 `python -m http.server`)
  2) 远程:在每把枪的 remote 数组中填入支持 CORS 的 .glb 直链,按顺序尝试
  3) 自动适配:自动转向/缩放/居中/定位枪口;可用 scaleTo、muzzleY、rotY 微调 */
+/*键为 aggie 武器 id(与 GUNS 一致);候选文件名沿用原 neon 模型库 */
 const MODEL_CFG={
- m4:   {local:['models/m4.glb','models/m4a1.glb','models/m4.gltf'],remote:[]},
- ak:   {local:['models/ak47.glb','models/ak-47.glb','models/ak.glb'],remote:[]},
- mp5:  {local:['models/mp5.glb'],remote:[]},
-   p90:  {local:['models/p90.glb'],remote:[],scaleTo:1.8,rotY:-Math.PI/2},
- r870: {local:['models/r870.glb','models/870.glb','models/remington870.glb','models/remington-870.glb','models/shotgun.glb'],remote:[]},
- spas: {local:['models/spas12.glb','models/spas-12.glb','models/spas.glb'],remote:[]},
-  svd:  {local:['models/svd.glb'],remote:[],rotY:-Math.PI/2},
- mk14: {local:['models/mk14.glb','models/m14.glb','models/mk14ebr.glb'],remote:[]},
- awm:  {local:['models/awm.glb','models/awp.glb'],remote:[]},
-  m82:  {local:['models/m82.glb','models/barrett.glb','models/barretm82.glb','models/m107.glb'],remote:[],rotY:Math.PI},
-  m249: {local:['models/m249.glb'],remote:[],rotY:Math.PI},
+ rifle:  {local:['models/m4.glb','models/m4a1.glb','models/m4.gltf'],remote:[]},
+ gl:     {local:['models/ak47.glb','models/ak-47.glb','models/ak.glb'],remote:[]},
+ arc:    {local:['models/mp5.glb'],remote:[]},
+ smg:    {local:['models/p90.glb'],remote:[],scaleTo:1.8,rotY:-Math.PI/2},
+ shotgun:{local:['models/r870.glb','models/870.glb','models/remington870.glb','models/remington-870.glb','models/shotgun.glb'],remote:[]},
+ dmr:    {local:['models/svd.glb'],remote:[],rotY:-Math.PI/2},
+ lmg:    {local:['models/m249.glb'],remote:[],rotY:Math.PI},
+ rpg:    {local:['models/m82.glb','models/barrett.glb','models/barretm82.glb','models/m107.glb'],remote:[],rotY:Math.PI},
+ rail:   {local:['models/awm.glb','models/awp.glb'],remote:[]},
 };
 let gltfLoader=(window.THREE&&THREE.GLTFLoader)?new THREE.GLTFLoader():null;
 const modelTemplates={},modelStatus={};
@@ -1122,7 +1077,7 @@ function buildGunModel(id){
     const fl=new THREE.PointLight(0xffc07a,0,12);tip.add(fl);
     return {grp,tip,fs,fl};
   }
-  const G=GUNS[id],a=getAtt(id),ext=(a.mag==='ext'||a.mag==='extq');
+  const G=GUNS[id];
   const grp=new THREE.Group();grp.position.set(gunBase.x,gunBase.y,gunBase.z);
   const S=MAT.steel,D=MAT.dark,PL=MAT.poly,WD=MAT.wood,GR=MAT.grip,RB=MAT.rubber;
   const glow=new THREE.MeshBasicMaterial({color:G.glow});
@@ -1134,7 +1089,7 @@ function buildGunModel(id){
   const rail=(y,z0,n)=>{for(let i=0;i<n;i++)B(.052,.014,.03,D,0,y,z0-i*.048);};
   const vents=(x,z0,n)=>{for(let i=0;i<n;i++)B(.004,.028,.055,RB,x,.01,z0-i*.085);};
   const screws=(zs)=>zs.forEach(z=>C(.008,.004,RB,.065,-.02,z,6));
-  let tipZ=-.8;const bY=.04,mL=ext?1.35:1;
+  let tipZ=-.8;const bY=.04,mL=1;
   switch(G.model){
     case 'm4':
       B(.12,.16,.62,S,0,0,0);rail(.095,.24,10);
@@ -1246,37 +1201,9 @@ function buildGunModel(id){
       vents(.068,-.35,3);vents(-.068,-.35,3);
       tipZ=-.98;break;
   }
-  if(a.barrel==='long'){C(.03,.2,S,0,bY,tipZ-.1);tipZ-=.2;}
-  if(a.barrel==='short')tipZ+=.14;
-  let dev=0;
-  if(a.muzzle==='supp'){C(.05,.24,RB,0,bY,tipZ-.12);for(let i=0;i<4;i++)C(.052,.015,D,0,bY,tipZ-.05-i*.05);dev=.24;}
-  else if(a.muzzle==='comp'){C(.055,.1,S,0,bY,tipZ-.05);C(.058,.02,D,0,bY,tipZ-.09);dev=.1;}
-  else if(a.muzzle==='flash'){C(.04,.08,S,0,bY,tipZ-.04);dev=.08;}
-  const oy=.17;
-  if(a.optic==='dot'){
-    B(.045,.05,.11,D,0,oy-.02,-.02);C(.03,.05,RB,0,oy,.01,10);C(.03,.05,RB,0,oy,-.05,10);
-    const rd=new THREE.Mesh(new THREE.SphereGeometry(.007,6,6),new THREE.MeshBasicMaterial({color:0xff2222}));
-    rd.position.set(0,oy,-.025);grp.add(rd);
-  }else if(a.optic==='holo'){
-    B(.055,.06,.1,D,0,oy-.02,-.02);B(.04,.045,.012,new THREE.MeshBasicMaterial({color:G.glow,transparent:true,opacity:.35}),0,oy,-.068);
-  }else if(a.optic==='x2'||a.optic==='x4'||a.optic==='x8'){
-    const L=a.optic==='x2'?.18:a.optic==='x4'?.28:.34;
-    B(.04,.05,.12,D,0,.14,-.02);B(.05,.02,.04,D,0,.115,-.02);
-    C(.035,L,RB,0,oy,-.02);C(.038,.03,D,0,oy,-.02+L/2-.01);C(.038,.03,D,0,oy,-.02-L/2+.01);
-    P(CY(.029,.012,10),new THREE.MeshBasicMaterial({color:G.glow,transparent:true,opacity:.8}),0,oy,-.02-L/2+.005,Math.PI/2);
-    C(.012,.06,D,0,.12,-.08);
-  }
-  if(a.stock==='tac'){B(.05,.1,.2,PL,0,-.04,.55);B(.055,.13,.04,RB,0,-.05,.66);}
-  if(a.stock==='heavy'){B(.07,.15,.24,PL,0,-.05,.56);B(.075,.17,.05,RB,0,-.06,.69);}
-  if(a.under==='bipod'){const l1=C(.012,.2,S,-.04,-.17,-.42);const l2=C(.012,.2,S,.04,-.17,-.42);l1.rotation.x=.5;l2.rotation.x=.5;}
-  if(a.under==='laser'){B(.032,.045,.09,RB,.075,.06,-.35);
-    const ls=makeSprite(0xff3b30,.25,.8);ls.position.set(.075,.06,-.42);grp.add(ls);
-    P(CY(.01,.005,8),new THREE.MeshBasicMaterial({color:0xff3b30}),.075,.06,-.4,Math.PI/2);}
-  if(a.grip==='vert')B(.032,.15,.045,GR,0,-.16,-.32);
-  if(a.grip==='angled')B(.032,.14,.05,GR,0,-.16,-.32,.5);
-  if(a.grip==='thumb')B(.036,.11,.055,GR,0,-.15,-.3,.3);
-  if(a.optic==='none'){B(.015,.04,.015,S,0,.11,-.2);B(.015,.04,.015,S,0,.11,tipZ+.12);}
-  const tip=new THREE.Object3D();tip.position.set(0,bY,tipZ-dev);grp.add(tip);
+  /* 配件系统已随 aggie 移植移除:始终使用机械瞄具 */
+  B(.015,.04,.015,S,0,.11,-.2);B(.015,.04,.015,S,0,.11,tipZ+.12);
+  const tip=new THREE.Object3D();tip.position.set(0,bY,tipZ);grp.add(tip);
   const fs=makeSprite(0xffc873,1,0);tip.add(fs);
   const fl=new THREE.PointLight(0xffc07a,0,12);tip.add(fl);
   return {grp,tip,fs,fl};
@@ -1453,55 +1380,239 @@ function updateProjs(dt){
   }
 }
 
+/* ================= 手感底层数学(移植自 aggie-3a) ================= */
+const clamp01=t=>Math.min(1,Math.max(0,t));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smootherstep=t=>{t=clamp01(t);return t*t*t*(t*(6*t-15)+10);};   // aggie 的 Yo:开镜缓动
+const kn=(cur,tgt,rate,dt)=>tgt+(cur-tgt)*Math.exp(-rate*dt);          // aggie 的 kn:指数趋近
+function mkSpr(k,c){return{x:0,v:0,k:k,c:c};}
+function springStep(s,tgt,dt){                                         // aggie 的 ma:硬弹簧按8ms细分步长积分
+  const n=dt>.012?Math.ceil(dt/.008):1,step=dt/n;
+  for(let i=0;i<n;i++){s.v+=((tgt-s.x)*s.k-s.v*s.c)*step;s.x+=s.v*step;}
+  return s.x;
+}
+function resetSpr(s){s.x=0;s.v=0;}
+
 /* ================= 玩家 ================= */
 const player={pos:new THREE.Vector3(0,1.7,12),vel:new THREE.Vector3(),hp:100,onGround:true};
 const _fwd=new THREE.Vector3(),_rgt=new THREE.Vector3(),_wish=new THREE.Vector3();   // simUpdate 每帧复用,避免分配
-let yaw=0,pitch=0,lookDX=0,lookDY=0;
-let ammo=30,reserve=360,reloading=false,reloadT=0,fireCd=0,kick=0;
-let recPitch=0,recYaw=0,heat=0,crouchT=0;
+let yaw=0,pitch=0,lookPX=0,lookPY=0;   // lookP*:本帧鼠标位移(像素),供摆动弹簧注入,用后清零
+let ammo=30,reserve=150,reloading=false,reloadT=0,fireCd=0,kick=0;
+const ammoSlots={},reserveSlots={};   // aggie:每把枪独立弹药槽,切枪保留弹药
+let reserveBonus=0;                   // 波次清空补给:所有枪的备弹同步 +60
+let swapping=false,swapT=0,swapMid=false,pendGun=null;   // 切枪 0.4s 动画,半程换枪
+let reloadDur=2.1;                    // 当前换弹时长(空仓 2.72s / 常规 2.1s)
+let semiT=0;                          // aggie 半自动:开火后 0.2s 缓冲
+let spreadS=.0125,bloom=0;            // aggie 散布:18/s 平滑值 + 连射 bloom(每发+.17,1.5/s 衰减)
+let lastWheelT=0;                     // 滚轮切枪节流(aggie 180ms)
+let heat=0,crouchT=0;
 let sprintLatch=false,lastWTap=0;
-let aimT=0,aiming=false,mouseDown=false,wantFire=false,bobPhase=0,shakeT=0,lastHurt=-99,lockAt=0,lockSkip=0;
+let aimP=0,aimT=0,aiming=false,mouseDown=false,wantFire=false,bobPhase=0,lastHurt=-99,lockAt=0,lockSkip=0;
+/* —— aggie 同款打击手感:两段式后座 / 枪口震动 / 连发节奏 —— */
+let recTP=0,recTY=0,recFP=0,recFY=0,recHold=0;   // 跟随段目标与已施加值(立即段直接并入 pitch/yaw)
+let shakeAmp=0;                                   // 震动强度:1.7/s 衰减,施加时取平方
+let burstN=0,lastShotT=-99,recPhase=rand(0,6.28); // 连发计数与后座相位(0.24s 断连重置)
+/* —— aggie 同款开镜:视图模型弹簧(后座冲击 / 鼠标摆动) —— */
+const spKZ=mkSpr(520,30),spKP=mkSpr(380,26),spKY=mkSpr(300,22),spKR=mkSpr(300,20),
+      spSWY=mkSpr(110,15),spSWP=mkSpr(110,15);
+function resetFeel(){   // 开局/回大厅时把所有手感状态归零
+  recTP=recTY=recFP=recFY=0;recHold=0;shakeAmp=0;
+  burstN=0;lastShotT=-99;recPhase=rand(0,6.28);
+  for(const s of[spKZ,spKP,spKY,spKR,spSWY,spSWP])resetSpr(s);
+}
 let swingCd=0,swingT=9,drawT=1;
 let quickOpen=false,qFocus=-1,qListG=[],qListK=[];
 let stats={shots:0,hits:0,kills:0};
 const raycaster=new THREE.Raycaster();
 
+/* aggie 同款两段式后座:35% 立即进准星(真实弹道爬升,需要压枪),
+   65% 走视觉跟随段(开火 0.09s 内保持,之后以 6.5/s 回弹,再由 34/s 快速贴合) */
+function addRecoil(p,y){
+  pitch=clamp(pitch+p*.35,-1.5,1.5);
+  recTP=clamp(recTP+p*.65,-.3,.3);
+  recTY=clamp(recTY+y*.65,-.2,.2);
+  recHold=.09;
+}
+
+/* ============ aggie 特殊机制:命中判定 / 电弧连锁 / 弹体与范围爆炸 ============ */
+function castShot(origin,dir,range){
+  raycaster.set(origin,dir);raycaster.far=range||200;
+  const he=raycaster.intersectObjects(enemyHit,false)[0];
+  const hst=raycaster.intersectObjects(staticList,false)[0];
+  if(he&&(!hst||he.distance<hst.distance))return{enemy:he.object.userData.ref,point:he.point.clone()};
+  if(hst)return{enemy:null,point:hst.point.clone()};
+  return{enemy:null,point:null};
+}
+const _los=new THREE.Vector3();
+function lineOfSight(a,b){
+  _los.subVectors(b,a);const d=_los.length();
+  if(d<.35)return true;
+  raycaster.set(a,_los.multiplyScalar(1/d));raycaster.near=0;raycaster.far=d-.3;
+  const hit=raycaster.intersectObjects(staticList,false).length>0;
+  raycaster.near=0;
+  return !hit;
+}
+function chainArc(from,e0,dmg,jumps,radius){
+  /* 惊蛰电弧:命中后向半径内最近敌人连锁,每跳伤害 ×0.6 */
+  let src=from.clone(),cur=dmg;
+  const seen=new Set([e0]);
+  for(let i=0;i<jumps;i++){
+    let best=null,bd=radius;
+    for(const e of enemies){
+      if(seen.has(e)||e.hp<=0)continue;
+      const d=e.group.position.distanceTo(src);
+      if(d<bd){bd=d;best=e;}
+    }
+    if(!best)break;
+    cur*=.6;seen.add(best);
+    const dst=best.group.position.clone();dst.y+=.5;
+    tracer(src,dst,0x7fd8f0);
+    burst(dst,0x7fd8f0,6,4,0,.3);
+    damageEnemy(best,cur,dst,true);
+    src=dst;
+  }
+}
+function explodeAt(pos,dmg,rad){
+  SFX.explosion();
+  burst(pos,0xffc07a,26,10,6,.6);burst(pos,0xff5a2a,18,7,3,.5);
+  shockwave(pos,0xffa03a,rad*1.5);
+  const pd=pos.distanceTo(camera.position);
+  shakeAmp=Math.min(1,shakeAmp+Math.max(0,.55-pd/16));
+  const ep=new THREE.Vector3();
+  for(const e of enemies.slice()){
+    if(e.hp<=0)continue;
+    const d=e.group.position.distanceTo(pos);
+    if(d>=rad)continue;
+    const c=ep.copy(e.group.position);c.y+=.5;
+    if(!lineOfSight(pos,c))continue;
+    damageEnemy(e,dmg*(1-d/rad),c,true);          // aggie explode():线性衰减 + 视线判定
+  }
+  /* aggie 同款:玩家在爆炸范围内也要吃 50% 伤害(带视线判定)→ 贴脸轰会自伤 */
+  const pp=ep.copy(player.pos);pp.y+=1;
+  const pdd=pp.distanceTo(pos);
+  if(pdd<rad&&lineOfSight(pos,pp))hurt(dmg*.5*(1-pdd/rad));
+}
+const nades=[];
+function launchGrenade(origin,dir,L){
+  let n=nades.find(x=>!x.active);
+  if(!n){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(.11,8,8),new THREE.MeshBasicMaterial({color:0xffb03a}));
+    m.add(makeSprite(0xffc873,1.2,.9));
+    scene.add(m);n={mesh:m,vel:new THREE.Vector3(),active:false,life:0};nades.push(n);
+  }
+  n.active=true;n.mesh.visible=true;
+  n.mesh.position.copy(origin);
+  n.vel.copy(dir).multiplyScalar(L.speed);n.vel.y+=L.up;   // aggie:初速 + 上抬
+  n.life=L.fuse;n.dmg=L.dmg;n.rad=L.rad;n.grav=L.grav;
+  n.mesh.scale.setScalar(L.rad>=7?1.5:1);
+}
+function updateNades(dt){
+  for(const n of nades){
+    if(!n.active)continue;
+    n.life-=dt;
+    n.vel.y-=n.grav*dt;
+    const from=n.mesh.position.clone();
+    const to=from.clone().addScaledVector(n.vel,dt);
+    const delta=to.clone().sub(from),len=delta.length();
+    let hitP=null,hitE=null;
+    if(len>1e-6){
+      raycaster.set(from,delta.multiplyScalar(1/len));raycaster.near=0;raycaster.far=len;
+      const hst=raycaster.intersectObjects(staticList,false)[0];
+      const he=raycaster.intersectObjects(enemyHit,false)[0];
+      raycaster.near=0;
+      if(he&&(!hst||he.distance<hst.distance))hitE=he;else if(hst)hitP=hst.point.clone();
+    }
+    if(hitE||hitP||n.life<=0||to.y<.06){
+      const p=hitE?hitE.point.clone():hitP?hitP.clone():to.clone();
+      if(to.y<.06&&!hitE&&!hitP)p.y=.06;
+      n.mesh.position.copy(p);n.active=false;n.mesh.visible=false;
+      explodeAt(p,n.dmg,n.rad);
+      continue;
+    }
+    n.mesh.position.copy(to);
+  }
+}
 function tryShoot(){
   const S=curStats;
-  if(reloading)return;
+  if(reloading||swapping||equipped!=='gun')return;
   if(ammo<=0){SFX.empty();fireCd=.28;if(reserve>0)startReload();return;}
   ammo--;stats.shots++;fireCd=1/S.rate;
-  kick=Math.min(2.5,curGun.kick);
+  if(!S.auto)semiT=.2;                 // aggie 半自动:开火后 0.2s 内不接受下一枪
+  kick=Math.min(2.5,.7+(S.kick||0)*11);
   const st=1-crouchT*(1-S.crouchRecoil);
-  recPitch+=S.recoilUp*st*(aimT>.5?.85:1);
-  recYaw+=rand(-1,1)*S.recoilSide*st;
-  heat=Math.min(1.4,heat+(curGun.cat==='smg'?.09:curGun.cat==='sg'?.3:curGun.cat==='lmg'?.06:curGun.cat==='sn'?.25:.12));
-  SFX.shootSnd(curGun.model);
-  gunFx.fs.material.opacity=1;gunFx.fs.scale.setScalar(rand(.7,1.1)*Math.min(1.6,curGun.kick));
-  gunFx.fl.intensity=3.5*curGun.kick;
+  const bt=(1-.45*aimT)*(crouchT>.5?.85:1);          // aggie:开镜后座 -45%,蹲射再 -15%
+  if(elapsed-lastShotT>.24){recPhase=rand(0,6.28);burstN=0;}   // aggie:0.24s 不开火就断连、后座相位重排
+  lastShotT=elapsed;burstN++;
+  const ramp=burstN<=9?1:.38;                        // aggie:前9发全额后座,之后压到38%
+  const yawPat=burstN<4?rand(-.5,.5)                 // aggie 后座模式:前4发小幅随机
+    :Math.sin(burstN*.57+recPhase)*.62+rand(-.5,.5)*.3;   // 之后进入正弦爬升
+  /* aggie(v3):核心 .0068 后座 ×连发衰减,武器 kick 直加不衰减 */
+  addRecoil(S.recoilUp*ramp*bt*(.85+Math.random()*.3)+(S.kick||0)*bt,
+            yawPat*S.recoilSide*st*bt+(Math.random()-.5)*(S.kick||0)*.5*bt);
+  /* aggie 同款视图模型弹簧冲击 + 枪口震动(每发 +.12,按 ADS/蹲射折减) */
+  const kf=.55+.45*Math.min(2.6,kick);
+  spKZ.v+=1.5*bt*kf;spKP.v+=1.5*bt*kf;
+  spKY.v+=rand(-.5,.5)*1*bt*kf;spKR.v+=rand(-.5,.5)*1.8*bt*kf;
+  shakeAmp=Math.min(1,shakeAmp+.12*bt);
+  bloom=Math.min(1,bloom+.17);        // aggie:每发 +.17 bloom(simUpdate 里 1.5/s 衰减)
+  heat=Math.min(1.4,heat+(curGun.cat==='smg'?.09:curGun.cat==='sg'?.3:curGun.cat==='lmg'?.06:curGun.cat==='rail'?.25:.12));
+  SFX.shootSnd(S.launcher?'launcher':curGun.model);
+  gunFx.fs.material.opacity=1;gunFx.fs.scale.setScalar(rand(.7,1.1)*Math.min(1.6,kick));
+  gunFx.fl.intensity=3.5*kick;
   const muzzle=new THREE.Vector3();gunFx.tip.getWorldPosition(muzzle);
   const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
   const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
   const up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
-  const hs=Math.hypot(player.vel.x,player.vel.z);
-  const spread=(aimT>.5?adsSpreadVal():S.spread*S.hipMul)*st*(1+Math.min(1,hs/9)*.5*(1-aimT*.6))*(1+heat*.9);
+  /* aggie 散布:目标 ho 已在 simUpdate 里以 18/s 平滑成 spreadS,这里再乘枪械系数 */
+  const spread=spreadS*S.spreadMul+S.spreadAdd;
+  if(S.launcher){
+    /* 榴弹/火箭:贴墙时从墙前 0.2 出膛,否则枪口前 0.7;弹道受重力 + 引信 + 撞击起爆 */
+    raycaster.set(muzzle,fwd);raycaster.near=0;raycaster.far=.9;
+    const hst=raycaster.intersectObjects(staticList,false)[0];raycaster.near=0;
+    launchGrenade(muzzle.clone().addScaledVector(fwd,hst?Math.max(0,hst.distance-.2):.7),fwd,S.launcher);
+    shakeAmp=Math.min(1,shakeAmp+.18);
+    if(ammo===0&&reserve>0)startReload();
+    return;
+  }
+  const range=S.range||200;
   const agg=new Map();
   for(let p=0;p<S.pellets;p++){
     const dir=fwd.clone();
     dir.addScaledVector(right,rand(-spread,spread)).addScaledVector(up,rand(-spread,spread)).normalize();
-    raycaster.set(camera.position,dir);raycaster.far=200;
-    const he=raycaster.intersectObjects(enemyHit,false)[0];
-    const hst=raycaster.intersectObjects(staticList,false)[0];
-    let point=null,enemy=null;
-    if(he&&(!hst||he.distance<hst.distance)){point=he.point;enemy=he.object.userData.ref;}
-    else if(hst)point=hst.point;
-    if(point){
-      tracer(muzzle,point,curGun.glow);
-      if(enemy){const rec=agg.get(enemy);if(rec)rec.dmg+=S.dmg;else agg.set(enemy,{dmg:S.dmg,point});}
-      else burst(point,0x9fd0ff,3,4,7,.4);
-    }else tracer(muzzle,camera.position.clone().addScaledVector(dir,120),curGun.glow);
+    let r=castShot(camera.position,dir,range);
+    if(!r.point){tracer(muzzle,camera.position.clone().addScaledVector(dir,range),curGun.glow);continue;}
+    tracer(muzzle,r.point,curGun.glow);
+    if(!r.enemy){burst(r.point,0x9fd0ff,3,4,7,.4);continue;}
+    if(S.pierce){
+      /* 轨道炮:命中后继续向前穿,直到穿够 pierce 个或撞墙;命中统计只记一枪 */
+      const hits=[r];
+      for(let k=1;k<S.pierce;k++){
+        const r2=castShot(r.point.clone().addScaledVector(dir,1.1),dir,range);
+        if(!r2.point)break;
+        tracer(r.point,r2.point,curGun.glow);
+        r=r2;
+        if(!r.enemy)break;
+        if(hits.some(h=>h.enemy===r.enemy))break;
+        hits.push(r);
+      }
+      hits.forEach(h=>{
+        const rec=agg.get(h.enemy);
+        if(rec)rec.dmg+=S.dmg;else agg.set(h.enemy,{dmg:S.dmg,point:h.point});
+      });
+    }else{
+      const rec=agg.get(r.enemy);
+      if(rec)rec.dmg+=S.dmg;else agg.set(r.enemy,{dmg:S.dmg,point:r.point});
+    }
   }
-  if(agg.size){stats.hits++;agg.forEach((v,e)=>damageEnemy(e,v.dmg,v.point,true));}
+  if(agg.size){
+    stats.hits++;
+    let firstE=null,firstP=null;
+    agg.forEach((v,e)=>{
+      damageEnemy(e,v.dmg,v.point,true);
+      if(!firstE){firstE=e;firstP=v.point;}
+    });
+    if(S.chain&&firstE)chainArc(firstP,firstE,S.dmg,S.chain,S.chainR||9);
+  }
   if(ammo===0&&reserve>0)startReload();
 }
 function knifeAttack(){
@@ -1525,18 +1636,47 @@ function knifeAttack(){
     const d=to.length();
     if(d<K.range&&to.normalize().dot(fwd)>.5){burst(pr.mesh.position,0xff8855,8,4,5,.4);pr.active=false;pr.mesh.visible=false;hitAny=true;}
   });
-  if(hitAny){SFX.knifeHit();shakeT=Math.max(shakeT,.2);}
+  if(hitAny){SFX.knifeHit();shakeAmp=Math.max(shakeAmp,.2);}
   else burst(pp.clone().addScaledVector(fwd,1.6),K.glow,5,2,0,.25);
 }
+/* —— aggie 切枪系统:1-9 数字键 / 滚轮,0.4s 动画半程换枪,每枪独立弹药槽 —— */
+function saveAmmo(){ammoSlots[loadout.gun]=ammo;reserveSlots[loadout.gun]=reserve-reserveBonus;}
+function loadSlotAmmo(id){
+  ammo=ammoSlots[id]!==undefined?ammoSlots[id]:GUNS[id].mag;
+  reserve=(reserveSlots[id]!==undefined?reserveSlots[id]:GUNS[id].reserve)+reserveBonus;
+}
+function switchGun(id){
+  if(state!=='playing'||quickOpen||swapping||!GUNS[id])return;
+  if(id===loadout.gun&&equipped==='gun')return;
+  if(equipped==='gun')saveAmmo();
+  pendGun=id;swapping=true;swapT=0;swapMid=false;
+  reloading=false;SFX.switch();
+}
+function applyGunSwap(){
+  loadout.gun=pendGun;
+  curGun=GUNS[pendGun];curStats=gunStats(pendGun);
+  loadSlotAmmo(pendGun);
+  equipped='gun';reloading=false;fireCd=0;   // 新枪就位即可开火(不继承上一把的射击冷却)
+  buildLoadoutModels();gunGroup.visible=true;knifeGroup.visible=false;
+  drawT=0;updateHUD();
+}
 function equip(w){
-  if(equipped===w||state!=='playing'||quickOpen)return;
-  equipped=w;drawT=0;SFX.switch();
-  if(w==='knife')reloading=false;
-  gunGroup.visible=(w==='gun');knifeGroup.visible=(w==='knife');
+  if(state!=='playing'||quickOpen||swapping||w===equipped)return;
+  if(w==='knife'){
+    if(equipped==='gun')saveAmmo();
+    equipped='knife';reloading=false;drawT=0;SFX.switch();fireCd=0;
+    gunGroup.visible=false;knifeGroup.visible=true;
+  }else{
+    equipped='gun';reloading=false;drawT=0;SFX.switch();fireCd=0;
+    loadSlotAmmo(loadout.gun);
+    gunGroup.visible=true;knifeGroup.visible=false;
+  }
 }
 function startReload(){
-  if(equipped!=='gun'||reloading||ammo===curStats.mag||reserve<=0)return;
-  reloading=true;reloadT=0;SFX.reloadSnd(curGun.model,curStats.reload);
+  if(equipped!=='gun'||reloading||swapping||ammo===curStats.mag||reserve<=0)return;
+  reloading=true;reloadT=0;
+  reloadDur=ammo===0?curStats.reloadEmpty:curStats.reload;   // aggie:空仓 2.72s / 常规 2.1s
+  SFX.reloadSnd(curGun.model,reloadDur);
 }
 function finishReload(){
   const take=Math.min(curStats.mag-ammo,reserve);
@@ -1544,7 +1684,7 @@ function finishReload(){
 }
 function hurt(d){
   if(state!=='playing')return;
-  player.hp-=d;lastHurt=elapsed;shakeT=.6;hurtFlash=1;SFX.hurt();
+  player.hp-=d;lastHurt=elapsed;shakeAmp=Math.min(1,shakeAmp+.22+d/70);hurtFlash=1;SFX.hurt();   // aggie damage():.22+伤量/70
   if(player.hp<=0){player.hp=0;gameOver();}
 }
 
@@ -1577,13 +1717,14 @@ function updateWaves(dt){
     if(!spawnQueue.length)wavePhase='combat';
   }else if(wavePhase==='combat'&&enemies.length===0){
     wavePhase='inter';
-    reserve+=60;player.hp=Math.min(100,player.hp+25);
+    reserveBonus+=60;reserve+=60;               // 补给走全局 bonus:换枪 loadSlotAmmo 时自动叠加
+    player.hp=Math.min(100,player.hp+25);
     SFX.pickup();toast('区域已清空 · 补给送达 | 整备完成后按 ENTER 开始下一波');
     showInter();
   }
 }
 
-/* ================= 波间改装台(含配件) ================= */
+/* ================= 军械库(游戏中,纯选枪) ================= */
 function openQuick(){
   quickOpen=true;qFocus=-1;
   hide($('interOv'));
@@ -1596,77 +1737,42 @@ function closeQuick(){
 }
 function applyQuickChange(){
   curGun=GUNS[loadout.gun];curKnife=KNIVES[loadout.knife];
-  curStats=gunStats(loadout.gun);syncZoom();
-  ammo=curStats.mag;reserve=curStats.reserve;reloading=false;
+  curStats=gunStats(loadout.gun);
+  loadSlotAmmo(loadout.gun);reloading=false;
   buildLoadoutModels();drawT=0;
   gunGroup.visible=equipped==='gun';knifeGroup.visible=equipped==='knife';
-  SFX.switch();
+  SFX.switch();updateHUD();
 }
-function applyAttLive(){
-  curStats=gunStats(loadout.gun);
-  ammo=Math.min(ammo,curStats.mag);
-  syncZoom();
-  buildLoadoutModels();drawT=1;
-  gunGroup.visible=equipped==='gun';knifeGroup.visible=equipped==='knife';
-  updateHUD();
-}
-function qSlots(){return ATT_SLOTS.filter(sl=>!(GUNS[loadout.gun].noAtt||[]).includes(sl.key));}
-function qFocusMax(){return qSlots().length;}   // qFocus===max 时为战术刀行
+function qFocusMax(){return 1;}   // 军械库(纯选枪):0=枪械行,1=战术刀行
 function qNav(dir){
-  const slots=qSlots(),max=slots.length;
-  if(qFocus===-1){
+  if(qFocus===-1)qFocus=0;
+  if(qFocus===0){
     if(!qListG.length)return;
     let i=qListG.indexOf(loadout.gun);i=(i+dir+qListG.length)%qListG.length;
     loadout.gun=qListG[i];applyQuickChange();
-  }else if(qFocus>=max){
+  }else{
     if(!qListK.length)return;
     let i=qListK.indexOf(loadout.knife);i=(i+dir+qListK.length)%qListK.length;
     loadout.knife=qListK[i];curKnife=KNIVES[loadout.knife];
     buildLoadoutModels();drawT=0;
     gunGroup.visible=equipped==='gun';knifeGroup.visible=equipped==='knife';
     SFX.switch();
-  }else if(qFocus>=0){
-    const sl=slots[qFocus];
-    const opts=Object.keys(sl.opts);
-    const cur=getAtt(loadout.gun)[sl.key];
-    let i=opts.indexOf(cur);i=(i+dir+opts.length)%opts.length;
-    save.att[loadout.gun]=Object.assign(getAtt(loadout.gun),{[sl.key]:opts[i]});
-    saveProgress();applyAttLive();uiTick();
   }
   renderQuick();
 }
 function renderQuick(){
-  qListG=Object.keys(GUNS).filter(id=>save.total>=GUNS[id].unlock);
-  qListK=Object.keys(KNIVES).filter(id=>save.total>=KNIVES[id].unlock);
-  const slots=qSlots(),max=slots.length;
-  const mode=qFocus===-1?'枪械':qFocus>=max?'战术刀':'配件 · '+slots[qFocus].label;
-  $('qTitle').textContent='◤ 波间改装台 · 当前: '+mode+' · A/D 切换 · W/S 换行';
+  qListG=GUN_LIST.slice();          // aggie:九把枪全部直接解锁
+  qListK=Object.keys(KNIVES);
+  $('qTitle').textContent='◤ 军械库 · 当前: '+(qFocus===1?'战术刀':'枪械')+' · A/D 切换 · W/S 换行';
   const gr=$('qGunRow'),kr=$('qKnifeRow'),ab=$('qAttBox');
   gr.innerHTML='';kr.innerHTML='';ab.innerHTML='';
-  gr.classList.toggle('focus',qFocus===-1);
-  kr.classList.toggle('focus',qFocus>=max);
+  gr.classList.toggle('focus',qFocus===0);
+  kr.classList.toggle('focus',qFocus===1);
   qListG.forEach(id=>{
     const g=GUNS[id],d=document.createElement('div');
     d.className='qItem'+(loadout.gun===id?' sel':'');
-    d.innerHTML=`<b>${g.name}${modelTemplates[id]?' <span style="color:var(--teal)">◆</span>':''}</b><span>${CATS[g.cat]}</span>`;
+    d.innerHTML=`<b>${GUN_LIST.indexOf(id)+1}. ${g.name}${modelTemplates[id]?' <span style="color:var(--teal)">◆</span>':''}</b><span>${CATS[g.cat]} · ${g.sub}</span>`;
     gr.appendChild(d);
-  });
-  let ord=0;
-  ATT_SLOTS.forEach(sl=>{
-    if(GUNS[loadout.gun].noAtt&&GUNS[loadout.gun].noAtt.includes(sl.key))return;
-    const i=ord++;
-    const row=document.createElement('div');
-    row.className='attRow'+(qFocus===i?' focus':'');
-    row.style.cssText=qFocus===i?'background:rgba(63,232,197,.05);outline:1px dashed rgba(63,232,197,.5)':'';
-    row.innerHTML=`<span class="attLbl">${sl.label}</span>`;
-    const opts=document.createElement('div');opts.className='attOpts';
-    const cur=getAtt(loadout.gun)[sl.key];
-    Object.entries(sl.opts).forEach(([ok,ol])=>{
-      const b=document.createElement('span');
-      b.className='aOpt'+(cur===ok?' sel':'');b.textContent=ol;
-      opts.appendChild(b);
-    });
-    row.appendChild(opts);ab.appendChild(row);
   });
   qListK.forEach(id=>{
     const k=KNIVES[id],d=document.createElement('div');
@@ -1695,7 +1801,7 @@ function updateMenuStats(){
 }
 
 /* ================= 军械库(开局) ================= */
-let detailGun='m4';
+let detailGun='rifle';
 function barRow(label,pct,color){
   return `<div class="cbar"><span>${label}</span><div class="ct"><i style="width:${clamp(pct,4,100)}%;background:${color};box-shadow:0 0 8px ${color}"></i></div></div>`;
 }
@@ -1707,13 +1813,11 @@ function renderGunList(){
     const cr=document.createElement('div');cr.className='chipRow';
     Object.entries(GUNS).forEach(([id,g])=>{
       if(g.cat!==cat)return;
-      const un=save.total>=g.unlock;
       const b=document.createElement('button');
-      b.className='gChip'+(loadout.gun===id?' sel':'')+(un?'':' locked');
-      b.innerHTML=(modelTemplates[id]?'<span class="mdl">◆ </span>':'')+g.name+(un?'':' 🔒');
+      b.className='gChip'+(loadout.gun===id?' sel':'');
+      b.innerHTML=(modelTemplates[id]?'<span class="mdl">◆ </span>':'')+g.name;
       b.title=modelTemplates[id]?'已载入真实 3D 模型':'';
       b.addEventListener('click',()=>{
-        if(!un){toast('◈ 需累计积分 '+g.unlock+' 解锁 '+g.name);return;}
         loadout.gun=id;detailGun=id;uiTick();renderLoadout();
       });
       cr.appendChild(b);
@@ -1722,34 +1826,20 @@ function renderGunList(){
   });
 }
 function renderDetail(){
-  const g=GUNS[detailGun],s=gunStats(detailGun),un=save.total>=g.unlock;
+  const g=GUNS[detailGun],s=gunStats(detailGun);
   const mdlTag=modelTemplates[detailGun]?'<span class="mdl"> ◆真实模型</span>':'';
-  $('detTitle').innerHTML=`${g.name}${mdlTag}<span>${CATS[g.cat]} · ${g.sub}${un?'':' · 🔒 '+g.unlock+' 积分解锁'}</span>`;
+  $('detTitle').innerHTML=`${g.name}${mdlTag}<span>${CATS[g.cat]} · ${g.sub} · 九式全解锁</span>`;
   const dmgShow=s.pellets>1?`${s.dmg}×${s.pellets}`:Math.round(s.dmg);
+  let spec='';
+  if(s.launcher)spec=` · 弹体 ${s.launcher.speed}m/s · 爆炸 ${s.launcher.dmg}(${s.launcher.rad}m)`;
+  else if(s.pierce)spec=` · 穿透 ×${s.pierce}`;
+  else if(s.chain)spec=` · 连锁跳电 ×${s.chain}`;
   $('detBars').innerHTML=
-    barRow('伤害',s.dmg*s.pellets/230*100,g.ui)+
-    barRow('射速',s.rate/15*100,g.ui)+
-    barRow('弹匣',s.mag/140*100,g.ui)+
-    barRow('稳定',(1-Math.min(1,s.recoilUp/.09))*100,g.ui)+
-    `<div class="cstat">伤害 ${dmgShow} · ${Math.round(s.rate*60)} RPM · 弹匣 ${s.mag} · ${s.auto?'全自动':'半自动'} · 换弹 ${s.reload.toFixed(1)}s</div>`;
-  const box=$('attRows');box.innerHTML='';
-  ATT_SLOTS.forEach(sl=>{
-    if(GUNS[detailGun].noAtt&&GUNS[detailGun].noAtt.includes(sl.key))return;
-    const row=document.createElement('div');row.className='attRow';
-    row.innerHTML=`<span class="attLbl">${sl.label}</span>`;
-    const opts=document.createElement('div');opts.className='attOpts';
-    const cur=getAtt(detailGun)[sl.key];
-    Object.entries(sl.opts).forEach(([ok,ol])=>{
-      const b=document.createElement('button');
-      b.className='aOpt'+(cur===ok?' sel':'');b.textContent=ol;b.disabled=!un;
-      b.addEventListener('click',()=>{
-        save.att[detailGun]=Object.assign(getAtt(detailGun),{[sl.key]:ok});
-        saveProgress();uiTick();renderDetail();
-      });
-      opts.appendChild(b);
-    });
-    row.appendChild(opts);box.appendChild(row);
-  });
+    barRow('伤害',Math.min(100,s.dmg*s.pellets/340*100),g.ui)+
+    barRow('射速',Math.min(100,s.rate/18*100),g.ui)+
+    barRow('弹匣',Math.min(100,s.mag/90*100),g.ui)+
+    barRow('稳定',(1-Math.min(1,(s.recoilUp+s.kick)/.09))*100,g.ui)+
+    `<div class="cstat">伤害 ${dmgShow} · ${Math.round(s.rate*60)} RPM · 弹匣 ${s.mag}+${s.reserve} · ${s.auto?'全自动':'半自动'} · 换弹 ${s.reload.toFixed(1)}s/空仓 ${s.reloadEmpty.toFixed(1)}s${spec}</div>`;
 }
 function renderKnives(){
   const box=$('knifeCards');box.innerHTML='';
@@ -1784,8 +1874,17 @@ const hpFill=$('hpFill'),hpNum=$('hpNum'),hpWrap=$('hpWrap'),
       wpnName=$('wpnName'),scopeOv=$('scopeOv'),rdsOv=$('rdsOv'),sprintTag=$('sprintTag');
 function hitmarker(kill){
   const hm=$('hitmarker');
-  hm.classList.toggle('kill',kill);
-  hm.classList.remove('show');void hm.offsetWidth;hm.classList.add('show');
+  hm.classList.toggle('kill',!!kill);
+  /* aggie 同款:命中弹到1.15、击杀弹到1.5,35%处收回到1,末尾缩到.92并淡出;
+     普通240ms、击杀420ms,均 ease-out。基础样式 opacity:0,动画结束自然隐去 */
+  const s0=kill?1.5:1.15;
+  try{
+    hm.animate([
+      {opacity:1,transform:`translate(-50%,-50%) scale(${s0})`},
+      {opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.35},
+      {opacity:0,transform:'translate(-50%,-50%) scale(.92)'}
+    ],{duration:kill?420:240,easing:'ease-out'});
+  }catch(e){}
 }
 function popup(worldPos,text,big){
   const v=worldPos.clone().project(camera);
@@ -1815,7 +1914,7 @@ function updateHUD(){
   const lowOn=low&&hp>0;
   if(lowOn!==hudC.lowOn){lowhp.classList.toggle('on',lowOn);hudC.lowOn=lowOn;}
   if(equipped==='gun'){
-    const w=curGun.name+' · '+CATS[curGun.cat]+opticLabel()+(modelTemplates[loadout.gun]?' ◆':'');
+    const w=(curGun.short||curGun.name)+' · '+CATS[curGun.cat]+(modelTemplates[loadout.gun]?' ◆':'');
     if(w!==hudC.w){wpnName.textContent=w;hudC.w=w;}
     const an=String(ammo),rn='/ '+reserve;
     if(an!==hudC.an){ammoNum.textContent=an;hudC.an=an;}
@@ -1841,18 +1940,28 @@ function updateHUD(){
   if(pw!==hudC.pw){$('pWave').textContent=pw;hudC.pw=pw;}
   if(ps!==hudC.ps){$('pScore').textContent=ps;hudC.ps=ps;}
   if(pk!==hudC.pk){$('pKills').textContent=pk;hudC.pk=pk;}
+  /* 无倍镜系统(aggie 无瞄具改装):红点/倍镜覆盖层恒隐 */
+  if(hudC.sc!==true){scopeOv.classList.add('hidden');rdsOv.classList.add('hidden');hudC.sc=true;}
   const ads=aimT>.5&&equipped==='gun'&&state==='playing';
-  const o=getAtt(loadout.gun).optic;
-  const zoomed=curStats&&curStats.zoomable;
-  const sc=ads&&zoomed,rd=ads&&(o==='dot'||o==='holo');
-  if(sc!==hudC.sc){scopeOv.classList.toggle('hidden',!sc);hudC.sc=sc;}
-  if(rd!==hudC.rd){rdsOv.classList.toggle('hidden',!rd);hudC.rd=rd;}
-  const ho=o==='holo';
-  if(ho!==hudC.ho){rdsOv.classList.toggle('holo',ho);hudC.ho=ho;}
-  const sz=zoomLevel+'×';
-  if(sz!==hudC.sz){$('scopeZoom').textContent=sz;hudC.sz=sz;}
-  const chs=(equipped==='knife'||(ads&&(zoomed||o==='dot'||o==='holo')))?'0':(1-aimT*.9).toFixed(2);
+  const chs=(equipped==='knife'||ads)?'0':(1-aimT*.9).toFixed(2);
   if(chs!==hudC.chs){ch.style.opacity=chs;hudC.chs=chs;}
+  /* aggie 式武器栏:1-9 显示九把枪,当前高亮,弹药枯竭置灰 */
+  if(hudC.gun!==loadout.gun||hudC.eq!==equipped||hudC.am!==ammo){
+    hudC.gun=loadout.gun;hudC.eq=equipped;hudC.am=ammo;
+    const wb=$('wbar');
+    if(wb&&!wb.children.length){
+      GUN_LIST.forEach((id,i)=>{
+        const s=document.createElement('span');
+        s.innerHTML=`<i>${i+1}</i><b>${GUNS[id].short||GUNS[id].name.slice(0,2)}</b>`;
+        wb.appendChild(s);
+      });
+    }
+    if(wb)GUN_LIST.forEach((id,i)=>{
+      const s=wb.children[i];
+      s.classList.toggle('on',equipped==='gun'&&loadout.gun===id);
+      s.classList.toggle('out',equipped==='gun'&&loadout.gun===id&&ammo<=0);
+    });
+  }
 }
 const hudC={},fxC={};   // HUD/特效的上次写入值(声明在函数后,函数调用发生在初始化时,无 TDZ 问题)
 
@@ -1878,10 +1987,8 @@ addEventListener('keydown',e=>{
       return;
     }
     if(e.code==='KeyR')startReload();
-    if(e.code==='Digit1')equip('gun');
-    if(e.code==='Digit2')equip('knife');
-    if(e.code==='KeyQ')equip(equipped==='gun'?'knife':'gun');
-    if(e.code==='KeyB'){if(wavePhase==='inter')openQuick();else toast('仅波间整备时可打开改装台');}
+    if(/^Digit[1-9]$/.test(e.code)){const i=+e.code.slice(5)-1;if(GUN_LIST[i])switchGun(GUN_LIST[i]);}
+    if(e.code==='KeyV')equip(equipped==='gun'?'knife':'gun');
     if(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='KeyN'){
       if(wavePhase==='inter'){hide($('interOv'));startWave(wave+1);}
     }
@@ -1903,10 +2010,12 @@ addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2)a
 addEventListener('contextmenu',e=>e.preventDefault());
 /* 视角转动:鼠标(指针锁定)与触屏拖动共用同一套灵敏度数学 */
 function applyLookRaw(mx,my){
-  const s=(aimT>.5?.0012:.0022)*(camera.fov/75);
+  /* aggie lookScale:基础灵敏度 × 开镜系数(逐枪 adsLook:.25~.7),随开镜进度连续过渡 */
+  const adsL=curStats&&typeof curStats.adsLook==='number'?curStats.adsLook:.6;
+  const s=.0022*lerp(1,adsL,aimT)*(camera.fov/75);
   yaw-=mx*s;
   pitch=clamp(pitch-my*s,-1.5,1.5);
-  lookDX+=mx;lookDY+=my;
+  lookPX+=mx;lookPY+=my;
 }
 function applyLook(mx,my){   // 鼠标专用:光标跳变伪事件整条丢弃(触屏无此问题,走 applyLookRaw)
   if(Math.abs(mx)>400||Math.abs(my)>400)return;
@@ -1921,15 +2030,16 @@ addEventListener('mousemove',e=>{
   applyLook(e.movementX,e.movementY);
 });
 addEventListener('wheel',e=>{
-  if(state==='playing'&&equipped==='gun'&&curStats&&curStats.zoomable){
-    const o=getAtt(loadout.gun).optic;
-    if(o==='x8'){
-      const zs=[2,4,8];
-      zoomIdx=clamp((zs.indexOf(zoomLevel)+(e.deltaY>0?-1:1)+3)%3,0,2);
-      zoomLevel=zs[zoomIdx];
-    }
-    uiTick();updateHUD();
-  }
+  /* aggie:滚轮切枪(180ms 节流),不再控制倍镜 */
+  if(state!=='playing'||quickOpen)return;
+  const now=performance.now();
+  if(now-lastWheelT<180)return;
+  lastWheelT=now;
+  if(equipped==='knife'){equip('gun');return;}
+  const i=GUN_LIST.indexOf(loadout.gun);
+  if(i<0)return;
+  const n=(i+(e.deltaY>0?1:-1)+GUN_LIST.length)%GUN_LIST.length;
+  switchGun(GUN_LIST[n]);
 },{passive:true});
 addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
@@ -1962,7 +2072,7 @@ function clearAmbient(){ambient.forEach(a=>scene.remove(a.group));ambient.length
 document.addEventListener('pointerlockchange',()=>{
   const locked=document.pointerLockElement===renderer.domElement;
   if(locked){
-    lockAt=performance.now();lockSkip=2;lookDX=0;lookDY=0;
+    lockAt=performance.now();lockSkip=2;lookPX=0;lookPY=0;
     hide(menuOv);hide(pauseOv);hide(overOv);hide(loadoutOv);
     if(state==='menu'||state==='ready'||state==='loadout')startRun();
     else if(state==='paused')state='playing';
@@ -1987,16 +2097,21 @@ function startRun(){
   clearAmbient();closeQuick();hide($('interOv'));
   enemies.slice().forEach(removeEnemy);
   projs.forEach(p=>{p.active=false;p.mesh.visible=false;});
+  nades.forEach(n=>{n.active=false;n.mesh.visible=false;});
   score=0;streak=0;streakT=0;stats={shots:0,hits:0,kills:0};
   player.hp=100;player.pos.set(0,1.7,12);player.vel.set(0,0,0);
-  yaw=0;pitch=0;shakeT=0;hurtFlash=0;
+  yaw=0;pitch=0;shakeAmp=0;hurtFlash=0;
   wave=0;wavePhase='idle';spawnQueue=[];
-  toasted=new Set();ALLW.forEach(w=>{if(w.unlock>0&&save.total>=w.unlock)toasted.add(w.name);});recPitch=0;recYaw=0;heat=0;crouchT=0;
-  sprintLatch=false;lastWTap=0;lastHurt=-99;aimT=0;lookDX=0;lookDY=0;reloadT=0;bobPhase=0;
+  toasted=new Set();ALLW.forEach(w=>{if(w.unlock>0&&save.total>=w.unlock)toasted.add(w.name);});heat=0;crouchT=0;resetFeel();
+  sprintLatch=false;lastWTap=0;lastHurt=-99;aimP=0;aimT=0;lookPX=0;lookPY=0;reloadT=0;bobPhase=0;
   arenaR=60;arenaTarget=60;applyArena();
   curGun=GUNS[loadout.gun];curKnife=KNIVES[loadout.knife];
-  curStats=gunStats(loadout.gun);syncZoom();
-  ammo=curStats.mag;reserve=curStats.reserve;reloading=false;
+  curStats=gunStats(loadout.gun);
+  reserveBonus=0;
+  GUN_LIST.forEach(id=>{ammoSlots[id]=GUNS[id].mag;reserveSlots[id]=GUNS[id].reserve;});   // aggie:每枪独立弹药槽
+  loadSlotAmmo(loadout.gun);reloading=false;
+  swapping=false;swapT=0;swapMid=false;pendGun=null;semiT=0;
+  spreadS=.0125;bloom=0;   // aggie 散布状态每次开局归零
   equipped='gun';swingCd=0;swingT=9;drawT=0;fireCd=0;
   buildLoadoutModels();
   gunGroup.visible=true;knifeGroup.visible=false;
@@ -2010,9 +2125,10 @@ function returnToLobby(){
   document.exitPointerLock();
   enemies.slice().forEach(removeEnemy);
   projs.forEach(p=>{p.active=false;p.mesh.visible=false;});
+  nades.forEach(n=>{n.active=false;n.mesh.visible=false;});
   score=0;streak=0;stats={shots:0,hits:0,kills:0};
   player.hp=100;player.pos.set(0,1.7,12);player.vel.set(0,0,0);
-  yaw=0;pitch=0;wave=0;wavePhase='idle';shakeT=0;hurtFlash=0;
+  yaw=0;pitch=0;wave=0;wavePhase='idle';shakeAmp=0;hurtFlash=0;resetFeel();aimP=0;aimT=0;
   spawnQueue=[];sprintLatch=false;
   ensureAmbient();
   hide(hud);hide(pauseOv);hide(overOv);hide(loadoutOv);
@@ -2041,23 +2157,46 @@ function gameOver(){
 /* ================= 主循环 ================= */
 const clock=new THREE.Clock();
 function applyWeaponTransform(dt){
+  /* —— 开镜进度:aggie 同款「线性推进 + smootherstep」,时长由 aimSpeed 换算
+        (aimSpeed=10 → 0.18s,与 aggie 的 /0.18 一致) —— */
   const tgtAim=(aiming&&equipped==='gun')?1:0;
-  aimT+=(tgtAim-aimT)*Math.min(1,dt*curStats.aimSpeed);
+  const adsDur=1.8/Math.max(2,curStats.aimSpeed);
+  aimP=clamp(aimP+(tgtAim?1:-1)*dt/adsDur,0,1);
+  aimT=smootherstep(aimP);
   kick=Math.max(0,kick-dt*7);
   drawT=Math.min(1,drawT+dt*5);
   swingT+=dt;
-  lookDX*=Math.exp(-6*dt);lookDY*=Math.exp(-6*dt);
-  const dip=reloading?Math.sin(Math.PI*Math.min(reloadT/curStats.reload,1)):0;
+  /* —— aggie 同款摆动弹簧:本帧鼠标位移换算成弧度注入速度,弹簧自行回正;
+        开镜时输入增益降到40%(pe),摆幅硬钳位 ±.09/.07 —— */
+  const pe=lerp(1,.4,aimT);
+  spSWY.v+=clamp(lookPX*.0022,-.2,.2)*3.2*pe;
+  spSWP.v+=clamp(lookPY*.0022,-.2,.2)*2.6*pe;
+  lookPX=0;lookPY=0;
+  springStep(spSWY,0,dt);springStep(spSWP,0,dt);
+  springStep(spKZ,0,dt);springStep(spKP,0,dt);springStep(spKY,0,dt);springStep(spKR,0,dt);
+  spSWY.x=clamp(spSWY.x,-.09,.09);
+  spSWP.x=clamp(spSWP.x,-.07,.07);
+  const swayX=-spSWY.x,swayY=spSWP.x;
+  const dip=reloading?Math.sin(Math.PI*Math.min(reloadT/reloadDur,1)):0;
+  const swapDip=swapping?Math.sin(Math.PI*Math.min(1,swapT/.4)):0;   // aggie 切枪下摆+翻转
   const hs=Math.hypot(player.vel.x,player.vel.z);
-  const bobY=Math.sin(bobPhase*2)*.012*Math.min(1,hs/8)+Math.sin(elapsed*1.6)*.004;
-  const swayX=clamp(-lookDX*.0006,-.12,.12),swayY=clamp(lookDY*.0006,-.08,.08);
+  /* 行走摆动开镜时压到12%、闲置晃动压到30%(aggie 的 bi(1,.12,adsE)/bi(1,.3,adsE)) */
+  const bobY=Math.sin(bobPhase*2)*.012*Math.min(1,hs/8)*lerp(1,.12,aimT)
+            +Math.sin(elapsed*1.6)*.004*lerp(1,.3,aimT);
+  const te=lerp(1,.3,aimT),t=elapsed;   // 闲置微摆:开镜后只剩三成
   if(gunGroup&&gunGroup.visible){
-    const g=gunGroup;
+    const g=gunGroup,Le=1-aimT;
     g.position.set(
-      gunBase.x*(1-aimT),
-      gunBase.y*(1-aimT)+(-.3)*aimT+bobY-dip*.3-(1-drawT)*.3,
-      (gunBase.z-.05)*(1-aimT)+(-.66)*aimT+kick*.14*Math.min(2,curGun.kick));
-    g.rotation.set(-dip*.7+swayY+kick*.05+recPitch*.6,swayX+recYaw*.6,0);
+      gunBase.x*Le,                                                    // 腰射在右 → 开镜归中
+      gunBase.y*Le+(-.3)*aimT+bobY-dip*.3-swapDip*.2-(1-drawT)*.3+spSWP.x*.05,
+      (gunBase.z-.05)*Le+(-.66)*aimT+spKZ.x*.55                       // 弹簧把枪身向后坐(aggie kZ)
+    );
+    g.rotation.set(
+      -dip*.7+swapDip*.5+spSWP.x+spKP.x+Math.sin(t*1.7+.8)*.0035*te,             // spKP:开火时枪口上跳
+      spSWY.x+spKY.x+Math.sin(t*1.7)*.0016*te,
+      spSWY.x*.7+spKR.x+Math.sin(t*.5)*.004*te
+    );
+    g.position.x+=Math.sin(t*.85+1)*.0012*te;
   }
   if(knifeGroup&&knifeGroup.visible){
     const k=knifeGroup;
@@ -2102,28 +2241,53 @@ function simUpdate(dt){
   const bob=Math.sin(bobPhase*2)*.04*Math.min(1,hs/8)*(1-crouchT*.5);
   const eyeDrop=crouchT*.65;
   applyWeaponTransform(dt);
-  recPitch*=Math.exp(-5*dt);recYaw*=Math.exp(-5*dt);heat*=Math.exp(-2.2*dt);
+  heat*=Math.exp(-2.2*dt);
+  /* aggie 同款后应回弹:开火后 0.09s 内保持(不回弹),之后以 6.5/s 归零,
+     跟随段用 34/s 快速贴合目标 → 「先顶一下、再黏回去」的两段手感 */
+  if(recHold>0)recHold-=dt;
+  else{recTP=kn(recTP,0,6.5,dt);recTY=kn(recTY,0,6.5,dt);}
+  recFP=kn(recFP,recTP,34,dt);recFY=kn(recFY,recTY,34,dt);
   const targetFov=(75+(adsFovVal()-75)*aimT)+(sprint?4:0)*(1-aimT);
   if(Math.abs(targetFov-camera.fov)>.005){   // fov 不变时不重算投影矩阵(原先每帧都算)
-    camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix();
+    /* aggie 同款:开镜过渡中用30/s 急停,到位后回落7/s(冲刺FOV也走这条慢速曲线) */
+    const rate=(aimT>.02&&aimT<.98)?30:7;
+    camera.fov=kn(camera.fov,targetFov,rate,dt);camera.updateProjectionMatrix();
   }
-  shakeT=Math.max(0,shakeT-dt);
-  const sh=shakeT*.02;
+  /* aggie 同款枪口震动:每发注入强度,按1.7/s 衰减,施加时取平方 → 起手猛、收尾快的抖动 */
+  shakeAmp=Math.max(0,shakeAmp-1.7*dt);
+  const B=shakeAmp*shakeAmp,ts=elapsed;
+  const shP=B*.03*(Math.sin(ts*43.1)+.6*Math.sin(ts*71.7+1.3));
+  const shY=B*.03*(Math.sin(ts*37.3+2.1)+.6*Math.sin(ts*83.9));
+  const shR=B*.045*(Math.sin(ts*29.7+.7)+.5*Math.sin(ts*61.3+4));
   camera.position.set(player.pos.x,player.pos.y+bob-eyeDrop,player.pos.z);
-  camera.rotation.set(pitch+recPitch+rand(-sh,sh),yaw+recYaw+rand(-sh,sh),-r*.018*(1-aimT*.5));
+  camera.rotation.set(pitch+recFP+shP,yaw+recFY+shY,-r*.018*(1-aimT*.5)+shR);
   fireCd-=dt;swingCd-=dt;
+  semiT=Math.max(0,semiT-dt);                    // aggie 半自动 0.2s 缓冲
+  /* aggie 散布模型:目标 ho(基础+速度+bloom+腾空-蹲射)→ 18/s 指数平滑 → 枪械系数 */
+  {
+    const adsE=aimT;
+    const ho=lerp(.0125,.0012,adsE)+(hs/6)*lerp(.013,.004,adsE)+bloom*lerp(.0065,.0022,adsE)
+      +(player.onGround?0:.022)-(crouchT>.5?.002*(1-adsE):0);
+    spreadS=kn(spreadS,ho,18,dt);
+    bloom=Math.max(0,bloom-dt*1.5);              // aggie:1.5/s 衰减
+  }
+  if(swapping){                                  // aggie 切枪:0.4s 动画,半程换枪
+    swapT+=dt;
+    if(!swapMid&&swapT>=.2){swapMid=true;applyGunSwap();}
+    if(swapT>=.4)swapping=false;
+  }
   if(!quickOpen){
     if(equipped==='gun'){
-      const trigger=curStats.auto?mouseDown:wantFire;
+      const trigger=(curStats.auto?mouseDown:wantFire)&&semiT<=0&&!swapping;
       if(trigger&&fireCd<=0)tryShoot();
     }else{
       if(wantFire&&swingCd<=0)knifeAttack();
     }
   }
   wantFire=false;
-  if(reloading){reloadT+=dt;if(reloadT>=curStats.reload)finishReload();}
+  if(reloading){reloadT+=dt;if(reloadT>=reloadDur)finishReload();}
   if(gunFx){gunFx.fl.intensity*=Math.exp(-25*dt);gunFx.fs.material.opacity*=Math.exp(-25*dt);}
-  updateEnemies(dt);updateProjs(dt);updateWaves(dt);
+  updateEnemies(dt);updateProjs(dt);updateNades(dt);updateWaves(dt);
   if(player.hp<100&&elapsed-lastHurt>4)player.hp=Math.min(100,player.hp+9*dt);
   streakT-=dt;if(streakT<=0)streak=0;
   hurtFlash=Math.max(0,hurtFlash-dt*2.2);
@@ -2191,11 +2355,11 @@ const TDEF={
   crouch:{x:.83,y:.70,b:76 ,o:.60,label:'蹲下'},     // 右下(右拇指)
   swap  :{x:.72,y:.76,b:68 ,o:.55,label:'切枪'},     // 右下(右拇指)
   reload:{x:.71,y:.62,b:58 ,o:.60,label:'换弹'},     // 右下(右拇指)
-  act1  :{x:.45,y:.10,b:56 ,o:.60,label:'改装台'},
+  act1  :{x:.45,y:.10,b:56 ,o:.60,label:'军械库'},
   act2  :{x:.56,y:.10,b:56 ,o:.60,label:'下一波'}
 };
 const TNAME={joy:'移动摇杆',fireL:'左侧开火',fireR:'主开火(拇指)',ads:'开镜 ADS',jump:'跳跃',crouch:'蹲下',
-  reload:'换弹',swap:'枪/刀切换',pause:'暂停',act1:'改装台 / 关闭',act2:'下一波'};
+  reload:'换弹',swap:'枪/刀切换',pause:'暂停',act1:'军械库 / 关闭',act2:'下一波'};
 if(save.touchLayoutV!==2){save.touchLayout=null;save.touchLayoutV=2;}   // v2 四指键位新默认:一次性重置旧布局(须在下方合并之前)
 const TL={};
 for(const id in TDEF){
@@ -2232,7 +2396,7 @@ function tLayout(){
     el.style.fontSize=Math.max(9,Math.round(px*.165))+'px';
   }
 }
-/* 显隐跟随状态机:编辑 > 游玩(改装台打开时只留两颗功能键) > 其余隐藏 */
+/* 显隐跟随状态机:编辑 > 游玩(军械库打开时只留两颗功能键) > 其余隐藏 */
 function touchVis(){
   let m='off';
   if(editing)m='edit';
@@ -2244,7 +2408,7 @@ function touchVis(){
     tDim.classList.toggle('hidden',m!=='edit');
     tEditOv.classList.toggle('hidden',m!=='edit');
     tRot.classList.toggle('on',touchOn&&!editing);
-    const lab=(m==='quick')?'关闭':'改装台';
+    const lab=(m==='quick')?'关闭':'军械库';
     const i=$('t_act1').firstChild;
     if(i.textContent!==lab)i.textContent=lab;
   }
@@ -2302,7 +2466,7 @@ tUps.crouch=()=>{if(tHoldOn('crouch'))keys.ShiftLeft=false;};
 tDown.reload=()=>{if(!quickOpen)startReload();};
 tDown.swap=()=>{if(!quickOpen)equip(equipped==='gun'?'knife':'gun');};
 tDown.pause=()=>{touchPause();};
-tDown.act1=()=>{if(quickOpen)closeQuick();else if(wavePhase==='inter')openQuick();};
+tDown.act1=()=>{if(quickOpen)closeQuick();else openQuick();};
 tDown.act2=()=>{if(wavePhase==='inter'){hide($('interOv'));startWave(wave+1);}};
 for(const id in TL){
   const el=$('t_'+id);
