@@ -2694,7 +2694,7 @@ function w_() {
     } catch (Me) { console.warn("[weapon] markings skipped: " + Me); }
     g = U_(mi.window.map(Me => [Me[0] * 1.01, (Me[1] - mi.sightY) * 1.01 + mi.sightY]), mi.lensF + .0025);
     g.frustumCulled = false; e.add(g);
-    x = N_(); x.position.fromArray(mi.muzzle); x.visible = false; e.add(x);
+    x = N_(); x.position.fromArray(mi.muzzle); x.visible = false;   // 枪口火焰保持移除(仅保留双手机械动画)
     let y = (Me, we, be) => {
       let Oe = new W(we[0], we[1], we[2]).normalize().applyQuaternion(Me.clone().invert());
       return be && (Oe.x *= -1), [Oe.x, Oe.y, Oe.z];
