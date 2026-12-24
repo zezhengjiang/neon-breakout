@@ -537,7 +537,7 @@ function saveProgress(){try{localStorage.setItem('nbSave',JSON.stringify(save));
 let save=loadSave();
 
 /* ================= 武器表(aggie-3a 枪械系统整体移植) ================= */
-const CATS={ar:'突击',sg:'霰弹',dmr:'精确',smg:'冲锋',gl:'榴弹',lmg:'机枪',rpg:'火箭',rail:'轨道',arc:'电弧'};
+const CATS={ar:'突击',sg:'霰弹',dmr:'射手步枪',smg:'冲锋',gl:'榴弹',lmg:'机枪',rpg:'火箭',rail:'轨道',arc:'电弧'};
 const CAT_ORDER=['ar','sg','dmr','smg','gl','lmg','rpg','rail','arc'];
 /* 数值逐项照搬 aggie-3a v3 武器库(js/v3-mod.js WEAPONS):
    dmg/rpm/mag/reserve/pellets/spreadMul/spreadAdd/fovAds/adsLook/kick/launcher/pierce/chain/range。
@@ -546,7 +546,7 @@ const CAT_ORDER=['ar','sg','dmr','smg','gl','lmg','rpg','rail','arc'];
 const GUNS={
  rifle:{cat:'ar',name:'M4A1 CARBINE',short:'M4A1',sub:'全自动 · 30发',dmg:26,rate:720/60,mag:30,reserve:150,spreadMul:1,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:52,adsLook:.6,pellets:1,auto:true,glow:0x3fe8c5,ui:'#3fe8c5',model:'m4'},
  shotgun:{cat:'sg',name:'M870 TACTICAL',short:'M870',sub:'9弹丸 · 半自动',dmg:13,rate:82/60,mag:7,reserve:35,spreadMul:.6,spreadAdd:.045,recoilUp:.0068,recoilSide:.0042,kick:.034,fovAds:60,adsLook:.7,pellets:9,auto:false,range:55,glow:0xff6a3a,ui:'#ff6a3a',model:'r870'},
- dmr:{cat:'dmr',name:'SVD DRAGUNOV',short:'SVD',sub:'精确射手 · 半自动',dmg:95,rate:170/60,mag:10,reserve:40,spreadMul:.22,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.024,fovAds:24,adsLook:.3,pellets:1,auto:false,glow:0x9fd8cc,ui:'#9fd8cc',model:'svd'},
+ dmr:{cat:'dmr',name:'SVD DRAGUNOV',short:'SVD',sub:'半自动 · 10发',dmg:95,rate:170/60,mag:10,reserve:40,spreadMul:.22,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.024,fovAds:24,adsLook:.3,pellets:1,auto:false,glow:0x9fd8cc,ui:'#9fd8cc',model:'svd'},
  smg:{cat:'smg',name:'FN P90',short:'P90',sub:'1080RPM · 50发',dmg:15,rate:1080/60,mag:50,reserve:250,spreadMul:1.5,spreadAdd:.003,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:58,adsLook:.65,pellets:1,auto:true,glow:0x3fe8c5,ui:'#3fe8c5',model:'p90'},
  gl:{cat:'gl',name:'M320 GL',short:'M320',sub:'弧线弹体 · 范围爆炸',dmg:0,rate:52/60,mag:4,reserve:12,spreadMul:.5,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.045,fovAds:60,adsLook:.7,pellets:1,auto:false,launcher:{speed:34,up:2.2,fuse:3.2,dmg:210,rad:5.5,grav:9,fx:1.5,snd:1.5},glow:0xffb03a,ui:'#ffb03a',model:'ak'},
  lmg:{cat:'lmg',name:'M249 SAW',short:'M249',sub:'90发弹链 · 全自动',dmg:30,rate:560/60,mag:90,reserve:180,spreadMul:1.35,spreadAdd:.002,recoilUp:.0068,recoilSide:.0042,kick:.004,fovAds:56,adsLook:.6,pellets:1,auto:true,glow:0xffb03a,ui:'#ffb03a',model:'m249'},
@@ -1847,7 +1847,7 @@ function U_(i, e) {
    side: Sn,
    uniforms: {
     uBright: {
-     value: 7
+     value: 3.6
     },
     uSun: {
      value: Mn.dir.clone()
@@ -1884,15 +1884,10 @@ function U_(i, e) {
         float k = max(dot(d, fw), 1e-3);
         vec2 a = vec2(dot(d, normalize(vRight)), dot(d, normalize(vUp))) / k;      // tangent of the angle off the bore axis
         float r = length(a), px = max(fwidth(r), 1e-5);
-        float dotR = max(0.0011, px * 0.9), ringW = max(0.00045, px * 0.6);
+        float dotR = max(0.0016, px * 1.05);
         float dotI = 1.0 - smoothstep(dotR - px, dotR + px, r);
-        float ring = 1.0 - smoothstep(ringW - px * 0.5, ringW + px, abs(r - 0.0128));
-        float ang = atan(a.y, a.x);
-        float tick = (1.0 - smoothstep(0.0, px * 1.2 + 0.0004, min(abs(a.x), abs(a.y)))) * step(0.0128, r) * (1.0 - smoothstep(0.0165, 0.0175, r));
-        float ret = clamp(dotI + ring * 0.8 + tick * 0.8, 0.0, 1.0);
-        // faint halo so the bloom has something to hold on to
-        ret += 0.05 * exp(-r * r / 0.00002);
-        vec3 retCol = vec3(1.0, 0.11, 0.045) * ret * uBright;
+        float ret = dotI;
+        vec3 retCol = vec3(1.0, 0.012, 0.008) * ret * uBright;
         // coated glass: sky/sun reflection through a ruby-teal dichroic coating, stronger at grazing angles
         vec3 wv = normalize(vWPos - cameraPosition); vec3 n = normalize(vWN); if (dot(n, wv) > 0.0) n = -n;
         vec3 rf = reflect(wv, n);
@@ -1904,11 +1899,11 @@ function U_(i, e) {
         float band = smoothstep(0.25, 0.5, vUv.x * 0.6 + vUv.y) * (1.0 - smoothstep(0.62, 0.95, vUv.x * 0.6 + vUv.y));
         vec3 coat = mix(vec3(0.30, 0.50, 0.95), vec3(1.0, 0.62, 0.28), clamp(fres * 2.2 + vUv.y * 0.75 - 0.15, 0.0, 1.0));
         vec2 e = abs(vUv - 0.5) * 2.0; float edge = smoothstep(0.90, 1.0, max(e.x, e.y));
-        float refl = 0.12 + 0.60 * fres + 0.07 * band;
+        float refl = 0.015 + 0.10 * fres + 0.012 * band;
         // faint emitter glow that stays visible off-axis (what you see of a powered sight from the hip)
-        vec2 eg = (vUv - vec2(0.5, 0.16)) * vec2(1.0, 1.6); retCol += vec3(1.0, 0.10, 0.04) * 0.20 * exp(-dot(eg, eg) * 60.0) * (1.0 - smoothstep(0.985, 0.9995, k));
+        vec2 eg = (vUv - vec2(0.5, 0.16)) * vec2(1.0, 1.6); retCol += vec3(1.0, 0.03, 0.02) * 0.10 * exp(-dot(eg, eg) * 60.0) * (1.0 - smoothstep(0.985, 0.9995, k));
         vec3 col = (sky * 1.5 + vec3(0.03, 0.035, 0.045)) * coat * refl * (1.0 - edge) + retCol;
-        float alpha = clamp(0.20 + 0.32 * fres + 0.05 * band + 0.6 * edge, 0.0, 0.94);
+        float alpha = clamp(0.025 + 0.08 * fres + 0.01 * band + 0.12 * edge, 0.0, 0.35);
         gl_FragColor = vec4(col, alpha);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
@@ -2699,7 +2694,7 @@ function w_() {
     } catch (Me) { console.warn("[weapon] markings skipped: " + Me); }
     g = U_(mi.window.map(Me => [Me[0] * 1.01, (Me[1] - mi.sightY) * 1.01 + mi.sightY]), mi.lensF + .0025);
     g.frustumCulled = false; e.add(g);
-    x = N_(); x.position.fromArray(mi.muzzle); x.visible = false; e.add(x);
+    x = N_(); x.position.fromArray(mi.muzzle); x.visible = false;   // 枪口火焰已移除:不挂入视图模型
     let y = (Me, we, be) => {
       let Oe = new W(we[0], we[1], we[2]).normalize().applyQuaternion(Me.clone().invert());
       return be && (Oe.x *= -1), [Oe.x, Oe.y, Oe.z];
@@ -2725,7 +2720,7 @@ function w_() {
     let _ = s("glove_fabric");
     A.add(o(m.fabric, _));
     let M = o(m.index[0].clone(), _);
-    A.add(M); e.add(A);
+    A.add(M);   // 双手与袖口已移除:保留几何但不挂入视图模型
     let E = m.index[0].attributes, w = m.index[1].attributes, S = -1;
     function z(Me) {
       if (Math.abs(Me - S) < .004) return;
@@ -2745,7 +2740,7 @@ function w_() {
     });
     dimG(O.fabric); if (O.index) O.index.forEach(dimG);
     let q = new wt;
-    q.add(o(O.fabric, _)); e.add(q);
+    q.add(o(O.fabric, _));   // 左手与袖口已移除:不挂入视图模型
     let U = new W(0, -.015, -.055),
       T = (Me, we, be = U) => ({ q: Me.clone(), p: new W(we[0], we[1], we[2]).sub(be.clone().applyQuaternion(Me)) }),
       D = (Me, we, be, Oe, pt = null) => ({ q: pt ? pt.clone() : Me.q.clone(), p: Me.p.clone().add(new W(we, be, Oe)) }),
@@ -3396,8 +3391,7 @@ function tryShoot(){
   let muzzle;
   if(pac){
     muzzle=pac.muzzleWorld(new THREE.Vector3());
-    pac.kick(bt,aimT,ammo<=0);                       // aggie 视图模型后座/枪口焰/空仓挂机
-    if(pac.worldLight){pac.worldLight.position.copy(muzzle);pac.worldLight.intensity=3.5*kick;}
+    pac.kick(bt,aimT,ammo<=0);                       // aggie 视图模型后座/空仓挂机(无枪口火焰)
   }else muzzle=new THREE.Vector3();
   const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
   const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
