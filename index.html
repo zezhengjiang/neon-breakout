@@ -2694,7 +2694,7 @@ function w_() {
     } catch (Me) { console.warn("[weapon] markings skipped: " + Me); }
     g = U_(mi.window.map(Me => [Me[0] * 1.01, (Me[1] - mi.sightY) * 1.01 + mi.sightY]), mi.lensF + .0025);
     g.frustumCulled = false; e.add(g);
-    x = N_(); x.position.fromArray(mi.muzzle); x.visible = false;   // 枪口火焰已移除:不挂入视图模型
+    x = N_(); x.position.fromArray(mi.muzzle); x.visible = false; e.add(x);
     let y = (Me, we, be) => {
       let Oe = new W(we[0], we[1], we[2]).normalize().applyQuaternion(Me.clone().invert());
       return be && (Oe.x *= -1), [Oe.x, Oe.y, Oe.z];
@@ -2720,7 +2720,7 @@ function w_() {
     let _ = s("glove_fabric");
     A.add(o(m.fabric, _));
     let M = o(m.index[0].clone(), _);
-    A.add(M);   // 双手与袖口已移除:保留几何但不挂入视图模型
+    A.add(M); e.add(A);
     let E = m.index[0].attributes, w = m.index[1].attributes, S = -1;
     function z(Me) {
       if (Math.abs(Me - S) < .004) return;
@@ -2740,7 +2740,7 @@ function w_() {
     });
     dimG(O.fabric); if (O.index) O.index.forEach(dimG);
     let q = new wt;
-    q.add(o(O.fabric, _));   // 左手与袖口已移除:不挂入视图模型
+    q.add(o(O.fabric, _)); e.add(q);
     let U = new W(0, -.015, -.055),
       T = (Me, we, be = U) => ({ q: Me.clone(), p: new W(we[0], we[1], we[2]).sub(be.clone().applyQuaternion(Me)) }),
       D = (Me, we, be, Oe, pt = null) => ({ q: pt ? pt.clone() : Me.q.clone(), p: Me.p.clone().add(new W(we, be, Oe)) }),
@@ -2918,8 +2918,8 @@ function w_() {
       if (ce.freeze) return;
       let fo = we.onGround !== false, ln = we.vel ? we.vel.y : 0;
       k.bobAmt = kn(k.bobAmt, fo ? Fo(pn / 3.6) : 0, 8, Me);
-      k.bobPhase += Me * (pn > .3 && fo ? 5.2 + pn * 1.55 : 0);
-      let Zo = k.bobPhase, yr = k.bobAmt * bi(1, .12, k.adsE) * (1 + k.sprintT * 1.4),
+      k.bobPhase += Me * (pn > .3 && fo ? (5.2 + pn * 1.55) * .68 : 0);   // 移动/奔跑:步频 -32%、摆幅 -48%
+      let Zo = k.bobPhase, yr = k.bobAmt * .52 * bi(1, .12, k.adsE) * (1 + k.sprintT * .45),
         lu = Math.sin(Zo) * .006 * yr,
         de = (Math.sin(2 * Zo) * .0042 - Math.pow(.5 + .5 * Math.cos(2 * Zo + .6), 4) * .0048) * yr,
         te = bi(1, .3, k.adsE), he = k.t, pe = bi(1, .4, k.adsE);
@@ -2940,12 +2940,12 @@ function w_() {
       let ge = be.move ? be.move.x : 0, ye = be.move ? be.move.y : 0,
         Le = 1 - k.adsE, ke = k.adsE, Ue = k.sprintT,
         ct = k.reloadW, De = k.rackW,
-        it = bi(eu.p[0], qv.p[0], ke) + tu.p[0] * Ue + nu.p[0] * ct + lu + Math.sin(he * .85 + 1) * .0012 * te - k.swY.x * .06 - ge * .004 * Le - .035 * $i,
+        it = bi(eu.p[0], qv.p[0], ke) + tu.p[0] * Ue + nu.p[0] * ct + lu + Math.sin(he * .85 + 1) * .0012 * te - k.swY.x * .06 - ge * .0026 * Le - .035 * $i,
         gt = bi(eu.p[1], qv.p[1], ke) + tu.p[1] * Ue + nu.p[1] * ct + de + Math.sin(he * 1.7) * .0016 * te + k.swP.x * .05 + k.jY.x + k.bump.x * .6 + .045 * $i,
-        Ot = bi(eu.p[2], qv.p[2], ke) + tu.p[2] * Ue + nu.p[2] * ct + k.kZ.x * .55 + ye * .004 * Le * (1 - Ue),
-        xn = eu.r[0] * Le + tu.r[0] * Ue + nu.r[0] * ct - .16 * De + Math.sin(he * 1.7 + .8) * .0035 * te + Math.sin(2 * Zo + .5) * .008 * yr + k.swP.x + k.jP.x + k.kP.x + k.bump.x * 1.5 + .3 * $i,
-        $t = eu.r[1] * Le + tu.r[1] * Ue + nu.r[1] * ct + Math.sin(he * .6) * .002 * te + Math.sin(Zo) * .01 * yr + k.swY.x + k.kY.x + .18 * $i + .25 * zo,
-        Ht = eu.r[2] * Le + tu.r[2] * Ue + nu.r[2] * ct + .62 * De + Math.sin(Zo) * .014 * yr + k.swY.x * .7 - ge * .035 * Le + k.kR.x - .75 * Un + .55 * zo + Math.sin(he * .5) * .004 * te;
+        Ot = bi(eu.p[2], qv.p[2], ke) + tu.p[2] * Ue + nu.p[2] * ct + k.kZ.x * .55 + ye * .0026 * Le * (1 - Ue),
+        xn = eu.r[0] * Le + tu.r[0] * Ue * .80 + nu.r[0] * ct - .16 * De + Math.sin(he * 1.7 + .8) * .0035 * te + Math.sin(2 * Zo + .5) * .008 * yr + k.swP.x + k.jP.x + k.kP.x + k.bump.x * 1.5 + .3 * $i,
+        $t = eu.r[1] * Le + tu.r[1] * Ue * .80 + nu.r[1] * ct + Math.sin(he * .6) * .002 * te + Math.sin(Zo) * .01 * yr + k.swY.x + k.kY.x + .18 * $i + .25 * zo,
+        Ht = eu.r[2] * Le + tu.r[2] * Ue * .80 + nu.r[2] * ct + .62 * De + Math.sin(Zo) * .014 * yr + k.swY.x * .7 - ge * .022 * Le + k.kR.x - .75 * Un + .55 * zo + Math.sin(he * .5) * .004 * te;
       e.position.set(it, gt, Ot); e.rotation.set(xn, $t, Ht, "YXZ");
     }
     _e();
