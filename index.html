@@ -547,12 +547,12 @@ const GUNS={
  rifle:{cat:'ar',name:'M4A1 CARBINE',short:'M4A1',sub:'全自动 · 30发',dmg:26,rate:720/60,mag:30,reserve:150,spreadMul:1,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:52,adsLook:.6,pellets:1,auto:true,glow:0x3fe8c5,ui:'#3fe8c5',model:'m4'},
  shotgun:{cat:'sg',name:'M870 TACTICAL',short:'M870',sub:'9弹丸 · 半自动',dmg:13,rate:82/60,mag:7,reserve:35,spreadMul:.6,spreadAdd:.045,recoilUp:.0068,recoilSide:.0042,kick:.034,fovAds:60,adsLook:.7,pellets:9,auto:false,range:55,glow:0xff6a3a,ui:'#ff6a3a',model:'r870'},
  dmr:{cat:'dmr',name:'SVD DRAGUNOV',short:'SVD',sub:'半自动 · 10发',dmg:95,rate:170/60,mag:10,reserve:40,spreadMul:.22,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.024,fovAds:24,adsLook:.3,pellets:1,auto:false,glow:0x9fd8cc,ui:'#9fd8cc',model:'svd'},
- smg:{cat:'smg',name:'FN P90',short:'P90',sub:'1080RPM · 50发',dmg:15,rate:1080/60,mag:50,reserve:250,spreadMul:1.5,spreadAdd:.003,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:58,adsLook:.65,pellets:1,auto:true,glow:0x3fe8c5,ui:'#3fe8c5',model:'p90'},
+ smg:{cat:'smg',name:'FN P90',short:'P90',sub:'1080RPM · 50发弹鼓',dmg:15,rate:1080/60,mag:50,reserve:250,spreadMul:1.5,spreadAdd:.003,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:58,adsLook:.65,pellets:1,auto:true,glow:0x3fe8c5,ui:'#3fe8c5',model:'p90'},
  gl:{cat:'gl',name:'M320 GL',short:'M320',sub:'弧线弹体 · 范围爆炸',dmg:0,rate:52/60,mag:4,reserve:12,spreadMul:.5,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.045,fovAds:60,adsLook:.7,pellets:1,auto:false,launcher:{speed:34,up:2.2,fuse:3.2,dmg:210,rad:5.5,grav:9,fx:1.5,snd:1.5},glow:0xffb03a,ui:'#ffb03a',model:'ak'},
- lmg:{cat:'lmg',name:'M249 SAW',short:'M249',sub:'90发弹链 · 全自动',dmg:30,rate:560/60,mag:90,reserve:180,spreadMul:1.35,spreadAdd:.002,recoilUp:.0068,recoilSide:.0042,kick:.004,fovAds:56,adsLook:.6,pellets:1,auto:true,glow:0xffb03a,ui:'#ffb03a',model:'m249'},
+ lmg:{cat:'lmg',name:'M249 SAW',short:'M249',sub:'90发弹鼓 · 全自动',dmg:30,rate:560/60,mag:90,reserve:180,spreadMul:1.35,spreadAdd:.002,recoilUp:.0068,recoilSide:.0042,kick:.004,fovAds:56,adsLook:.6,pellets:1,auto:true,glow:0xffb03a,ui:'#ffb03a',model:'m249'},
  rpg:{cat:'rpg',name:'RPG-7',short:'RPG-7',sub:'高速火箭 · 大范围',dmg:0,rate:40/60,mag:1,reserve:5,spreadMul:.4,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.07,fovAds:46,adsLook:.55,pellets:1,auto:false,launcher:{speed:72,up:.35,fuse:4,dmg:340,rad:7,grav:.9,fx:2.3,snd:.8},glow:0xff2ea6,ui:'#ff2ea6',model:'m82'},
  rail:{cat:'rail',name:'LANCE-260',short:'LANCE',sub:'瞬间命中 · 穿透4',dmg:260,rate:46/60,mag:3,reserve:12,spreadMul:.1,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:.055,fovAds:20,adsLook:.25,pierce:4,pellets:1,auto:false,glow:0x58d8ff,ui:'#58d8ff',model:'awm'},
- arc:{cat:'arc',name:'ARC-16',short:'ARC-16',sub:'命中跳电 ×2',dmg:16,rate:780/60,mag:80,reserve:160,spreadMul:.3,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:60,adsLook:.7,chain:2,chainR:9,range:42,pellets:1,auto:true,glow:0x7fd8f0,ui:'#7fd8f0',model:'mp5'},
+ arc:{cat:'arc',name:'ARC-16',short:'ARC-16',sub:'80发弹鼓 · 跳电 ×2',dmg:16,rate:780/60,mag:80,reserve:160,spreadMul:.3,spreadAdd:0,recoilUp:.0068,recoilSide:.0042,kick:0,fovAds:60,adsLook:.7,chain:2,chainR:9,range:42,pellets:1,auto:true,glow:0x7fd8f0,ui:'#7fd8f0',model:'mp5'},
 };
 const GUN_LIST=Object.keys(GUNS);   // 数字键 1-9 的顺序(与 aggie 武器栏一致)
 const KNIVES={
@@ -596,6 +596,7 @@ function initAudio(){
   const lg=AC.createGain();lg.gain.value=.025;lfo.connect(lg);lg.connect(g.gain);
   s.connect(f);f.connect(g);g.connect(master);s.start();lfo.start();
   }catch(e){AC=null;master=null;noiseBuf=null;}
+  if(AC)AggieSfx.prewarm();
 }
 const volumeInputs=Array.from(document.querySelectorAll('.volumeSlider'));
 const volumeOutputs=[$('menuVolumeValue'),$('pauseVolumeValue')];
@@ -628,52 +629,253 @@ function tone(freq,dur,vol,type,slide,delay){
   const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);
 }
-const SFX={
-  shootSnd(m){
-    if(m==='launcher'){noise(.28,600,.6,.5,'lowpass',130);tone(72,.24,.4,'sine',34);noise(.1,2400,.8,.18,'highpass');}
-    else if(m==='mp5'||m==='p90'){noise(.06,2000,.8,.25);tone(190,.05,.15,'square',70);}
-    else if(m==='r870'||m==='spas'){noise(.2,700,.5,.5,'lowpass',140);tone(90,.18,.4,'sine',40);tone(400,.05,.15,'square',90);}
-    else if(m==='awm'||m==='m82'||m==='svd'){noise(.16,2400,.7,.45,'bandpass',200);tone(220,.2,.3,'square',35);}
-    else if(m==='m249'){noise(.08,1500,.7,.3);tone(170,.06,.2,'square',60);}
-    else if(m==='ak'){noise(.11,1300,.8,.35);tone(130,.09,.25,'square',50);}
-    else{noise(.09,1700,.8,.32);tone(150,.08,.22,'square',55);tone(2300,.03,.07);}
-  },
-  reloadSnd(model,D){
-    const n=noise,t=tone;
-    const clack=(d,f,v)=>n(.04,f||2600,2,v||.2,'highpass',null,d);
-    const thud=(d,f,v)=>n(.06,f||500,1,v||.25,'lowpass',(f||500)*.4,d);
-    const click=(d,f,v)=>t(f||1200,.03,v||.12,'square',(f||1200)*.6,d);
-    switch(model){
-      case 'm4': case 'mk14':
-        thud(.08,700,.2);click(.12,900);
-        thud(D*.35,500,.3);click(D*.4,700,.15);
-        clack(D*.72,3000,.22);click(D*.76,1500,.1);break;
-      case 'ak': case 'svd':
-        thud(.1,600,.3);click(.16,800);
-        thud(D*.35,500,.3);
-        clack(D*.6,2200,.25);clack(D*.75,2600,.25);break;
-      case 'mp5': case 'p90':
-        click(.1,1000,.15);thud(.14,800,.2);
-        thud(D*.4,600,.28);click(D*.45,900);
-        clack(D*.7,2800,.25);break;
-      case 'r870': case 'spas':{
-        const sh=model==='r870'?4:3;
-        for(let i=0;i<sh;i++){const d=.1+i*(D*.55/sh);thud(d,420,.22);click(d+.03,1400,.08);}
-        clack(D*.8,2400,.28);clack(D*.88,2000,.28);break;}
-      case 'awm':
-        clack(.08,2400,.22);clack(.22,2000,.2);
-        thud(.4,450,.2);thud(.55,450,.2);
-        clack(D*.7,2600,.3);clack(D*.82,2200,.25);break;
-      case 'm82':
-        thud(.1,500,.3);thud(D*.4,450,.35);click(D*.45,600,.15);clack(D*.7,1800,.3);break;
-      case 'm249':
-        clack(.08,2000,.25);
-        click(D*.3,900,.12);click(D*.42,900,.12);click(D*.54,900,.12);
-        thud(D*.75,400,.4);clack(D*.8,2200,.3);break;
+/* ================= aggie-3a 音效合成(移植自 js/game.js 音频引擎) =================
+   枪声: weapon:fire → rifle_shot(KR,4变体,44100Hz,peak .97) + v3 武器附加音;
+   换弹: weapon:reload → start:jump(u8)/magout(n8)/magin(i8)/bolt(s8,空仓);
+   其它: rifle_dry(t8)、rifle_tail_out(QR)、explosion(I8)、container_bang(U8)、relay_cut(z8)。
+   缓冲按 Go 表用同名 FNV 种子生成,em() 淡入淡出后按 peak 归一化;
+   播放走 aggie 同款 near(.95)/dry(1)/world(1) 总线 → compressor → ×.45 → soft-clip → ×.9 → 主音量。 */
+const AggieSfx=(()=>{
+  const SR=44100,VT=Math.PI*2;
+  const rng=i=>{let e=i>>>0;return()=>{e|=0;e=e+1831565813|0;let t=Math.imul(e^e>>>15,1|e);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
+  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+  const F32=(i,e)=>new Float32Array(Math.max(1,Math.round(i*e)));
+  const rnd=(i,e,t)=>e+(t-e)*i();
+  const white=(i,e,t)=>{const n=F32(i,e);for(let s=0;s<n.length;s++)n[s]=t()*2-1;return n;};
+  // RBJ biquad / 状态变量滤波(aggie Av/tn/di)
+  const bq=(i,e,t,n)=>{const s=VT*Math.max(10,Math.min(e,n*.47))/n,o=Math.cos(s),r=Math.sin(s),a=r/(2*t);let l,c,u;if(i==='lp'){l=(1-o)/2;c=1-o;u=l;}else if(i==='hp'){l=(1+o)/2;c=-(1+o);u=l;}else{l=a;c=0;u=-a;}const h=1+a;return[l/h,c/h,u/h,-2*o/h,(1-a)/h];};
+  const flt=(i,e,t,n)=>{const[o,r,a,l,c]=bq(e,t,n,i.length);let u=0,h=0;for(let f=0;f<i.length;f++){const p=i[f],d=o*p+u;u=r*p-l*d+h;h=a*p-c*d;i[f]=d;}return i;};
+  const fltMod=(i,e,t,n,s,o=1)=>{const r=i.length;for(let a=0;a<o;a++){let l=0,c=0,u=null;for(let f=0;f<r;f++){if((f&31)===0)u=bq(e,t(f/r),typeof n==='function'?n(f/r):n,s);const p=i[f],d=u[0]*p+l;l=u[1]*p-u[3]*d+c;c=u[2]*p-u[4]*d;i[f]=d;}}return i;};
+  const lerpFt=(i,e,t=1)=>n=>i*Math.pow(e/i,Math.pow(n,t));
+  const envMul=(i,e,t)=>{for(let n=0;n<i.length;n++)i[n]*=t(n/e);return i;};
+  const expEnv=(i,e=0)=>e>0?t=>(1-Math.exp(-t/e))*Math.exp(-t/i):t=>Math.exp(-t/i);
+  const add=(i,e,t,n,s)=>{const o=Math.round(t*s),r=Math.min(e.length,i.length-o);for(let a=Math.max(0,-o);a<r;a++)i[o+a]+=e[a]*n;return i;};
+  const peak=i=>{let e=0;for(let t=0;t<i.length;t++){const n=Math.abs(i[t]);if(n>e)e=n;}return e;};
+  const gain=(i,e)=>{for(let t=0;t<i.length;t++)i[t]*=e;return i;};
+  const sat=(i,e)=>{const t=1/Math.tanh(e);for(let n=0;n<i.length;n++)i[n]=Math.tanh(i[n]*e)*t;return i;};
+  const edge=(i,e)=>{const s=Math.min(i.length>>1,Math.round(3e-4*e)),o=Math.min(i.length>>1,Math.round(.012*e));for(let n=0;n<s;n++)i[n]*=n/s;for(let n=0;n<o;n++){const a=n/o;i[i.length-1-n]*=a*a;}return i;};   // aggie em()
+  const noiseHp=(i,e,t,n,s={})=>{const o=white(i,t,e);if(s.hp)flt(o,'hp',s.hp,.707,i);if(s.lp)flt(o,'lp',s.lp,.707,i);if(s.bp)flt(o,'bp',s.bp,s.q||1,i);envMul(o,i,expEnv(n,s.att||0));const r=peak(o);return r>0?gain(o,1/r):o;};   // at()
+  const ring=(i,e,t,n,s,o,r=6e-4)=>{const a=F32(i,e);let l=0;for(let c=0;c<a.length;c++){const u=c/i;l+=VT*(n+(t-n)*Math.exp(-u/s))/i;a[c]=Math.sin(l)*Math.exp(-u/o)*(1-Math.exp(-u/r));}return a;};   // ei()
+  const modal=(i,e,t,n)=>{const s=F32(i,e);for(const[r,a,l]of t){if(r>i*.46)continue;const c=VT*r/i,u=n?n()*VT:0,h=Math.exp(-1/(a*i));let f=l;for(let p=0;p<s.length&&(s[p]+=Math.sin(c*p+u)*f,f*=h,!(f<1e-5));p++);}const o=Math.min(s.length,Math.round(4e-4*i));for(let r=0;r<o;r++)s[r]*=r/o;return s;};   // dn()
+  const burstE=(i,e,t,n,s,o)=>{   // e_(): 带通扫频噪声 + 随机颗粒包络(换弹匣滑动声)
+    const r=white(i,t,e);fltMod(r,'bp',lerpFt(n,s),1.6,i);
+    const step=Math.round(i/o);let a=.5,l=.5;
+    for(let c=0;c<r.length;c++){if(c%step===0)l=.25+e()*.75;a+=(l-a)*.02;const u=c/r.length;r[c]*=a*Math.sin(Math.PI*Math.pow(u,.7));}
+    return r;
+  };
+  const grain=(i,e,t,n,s={})=>{   // Jc(): 稀疏颗粒噪声(爆炸碎屑)
+    const o=F32(i,t),r=s.from||0,a=s.fall||1;
+    for(let l=0;l<n;l++){
+      const c=r+(t-r-.02)*Math.pow(e(),a),u=Math.round(c*i),h=Math.round(rnd(e,s.minLen||.001,s.maxLen||.004)*i),f=rnd(e,.2,1)*(s.ampFall?Math.exp(-c/s.ampFall):1);
+      for(let p=0;p<h&&u+p<o.length;p++)o[u+p]+=(e()*2-1)*f*Math.exp(-4*p/h);
     }
+    if(s.hp)flt(o,'hp',s.hp,.707,i);if(s.lp)flt(o,'lp',s.lp,.707,i);if(s.bp)flt(o,'bp',s.bp,s.q||1,i);
+    return o;
+  };
+  // ---- KR: rifle_shot (4 变体) ----
+  function rifleShot(i,e,t){
+    const n=[1,.955,1.045,.985][t&3],s=[1,1.12,.9,1.05][t&3],o=F32(i,.32);
+    add(o,noiseHp(i,e,.012,.0011,{hp:2600*s}),0,2.6,i);
+    add(o,noiseHp(i,e,.02,.003,{hp:1200,lp:8e3}),2e-4,1.2,i);
+    add(o,ring(i,.11,160*n,45*n,.024,.03,.003),0,.62,i);
+    add(o,noiseHp(i,e,.22,.03,{hp:300*n,lp:2500*n*s,att:.0012}),0,1.5,i);
+    add(o,noiseHp(i,e,.09,.016,{bp:760*n,q:2.2,att:.001}),0,.9,i);
+    add(o,noiseHp(i,e,.16,.04,{hp:4800}),.001,.34,i);
+    const r=.035+(t-1.5)*.0015;
+    add(o,modal(i,.05,[[2150*n,.007,1],[3420*n,.006,.7],[5230,.004,.5],[880*n,.012,.5]],e),r,.26,i);
+    add(o,noiseHp(i,e,.012,.002,{bp:3100,q:1.2}),r,.3,i);
+    add(o,modal(i,.05,[[1780*n,.008,1],[2890*n,.006,.6],[640*n,.02,.5]],e),r+.027,.17,i);
+    add(o,noiseHp(i,e,.01,.002,{bp:2400,q:1.2}),r+.027,.16,i);
+    add(o,modal(i,.2,[[712*n,.05,1],[1466*n,.03,.4]],e),r+.03,.035,i);
+    return sat(gain(o,.46),1.5);
+  }
+  // ---- QR: rifle_tail_out(两声回声尾音) ----
+  function tailOut(i,e,t){
+    const n=o=>{const r=rng(o),a=F32(i,1.55),l=t?[[.058,.5,4200],[.097,.4,3300],[.139,.28,2500],[.176,.2,1900],[.262,.1,1300]]:[[.066,.52,4600],[.088,.34,3600],[.124,.3,2700],[.169,.22,2e3],[.231,.12,1400]];for(const[h,f,p]of l)add(a,noiseHp(i,r,.09,.016,{hp:420,lp:p}),h+rnd(r,-.004,.004),f*rnd(r,.8,1.1),i);const c=white(i,1.5,r);fltMod(c,'lp',lerpFt(3400,380,.6),.6,i);flt(c,'hp',130,.7,i);add(a,envMul(c,i,expEnv(.3,.05)),.03,.55,i);const u=white(i,1.2,r);flt(u,'lp',150,.7,i);add(a,envMul(u,i,expEnv(.26,.03)),.02,.9,i);return a;};const s=Math.floor(e()*1e9);return[n(s),n(s+77)];
+  }
+  // ---- t8: rifle_dry ----
+  function rifleDry(i,e){
+    const t=F32(i,.13);
+    add(t,modal(i,.05,[[2840,.004,1],[4130,.004,.7],[6320,.003,.5],[1210,.008,.4]],e),0,.7,i);
+    add(t,noiseHp(i,e,.006,.0012,{hp:2e3}),0,.6,i);
+    add(t,modal(i,.08,[[930,.018,1],[1870,.012,.5]],e),.016,.16,i);
+    add(t,noiseHp(i,e,.004,.001,{hp:3e3}),.018,.2,i);
+    return t;
+  }
+  // ---- n8 / i8 / s8: reload_magout / reload_magin / reload_bolt ----
+  function magOut(i,e){
+    const t=F32(i,.46);
+    add(t,modal(i,.03,[[3300,.004,1],[5100,.003,.6]],e),.004,.45,i);
+    add(t,noiseHp(i,e,.005,.001,{hp:2500}),.004,.35,i);
+    add(t,burstE(i,e,.17,1700,3400,190),.03,.5,i);
+    add(t,noiseHp(i,e,.06,.012,{lp:950}),.2,.8,i);
+    add(t,modal(i,.12,[[415,.03,1],[1140,.018,.6],[2290,.01,.4],[3470,.006,.25]],e),.2,.42,i);
+    add(t,noiseHp(i,e,.08,.02,{bp:2600,q:.8}),.215,.14,i);
+    return t;
+  }
+  function magIn(i,e){
+    const t=F32(i,.5);
+    add(t,burstE(i,e,.14,1250,2900,240),0,.55,i);
+    add(t,modal(i,.03,[[2600,.004,1],[4300,.003,.5]],e),.05,.2,i);
+    add(t,ring(i,.07,190,88,.02,.022),.15,.8,i);
+    add(t,noiseHp(i,e,.05,.008,{lp:1600}),.15,.8,i);
+    add(t,modal(i,.1,[[655,.024,1],[1710,.014,.6],[3120,.008,.4]],e),.15,.4,i);
+    add(t,modal(i,.04,[[3650,.005,1],[5600,.004,.6],[2100,.007,.5]],e),.187,.42,i);
+    add(t,noiseHp(i,e,.005,.001,{hp:3e3}),.187,.36,i);
+    return t;
+  }
+  function bolt(i,e){
+    const t=F32(i,.38);
+    add(t,modal(i,.03,[[2900,.005,1],[4600,.004,.6]],e),0,.3,i);
+    add(t,noiseHp(i,e,.03,.01,{bp:2200,q:.8}),.004,.25,i);
+    const n=.03;
+    add(t,noiseHp(i,e,.02,.004,{hp:1200}),n,1,i);
+    add(t,ring(i,.06,230,105,.012,.018),n,.8,i);
+    add(t,modal(i,.15,[[1310,.03,1],[2460,.024,.8],[3920,.016,.6],[5640,.01,.45],[7900,.006,.3]],e),n,.36,i);
+    add(t,modal(i,.3,[[722,.075,1],[1451,.05,.35]],e),n+.002,.1,i);
+    return sat(t,1.3);
+  }
+  // ---- U8: container_bang(榴弹/火箭发射闷响) ----
+  function containerBang(i,e){
+    const t=F32(i,2.8),n=F32(i,2.2);
+    add(n,modal(i,2.2,[[47,.7,1],[77,.55,.9],[121,.4,.7],[163,.3,.5],[214,.22,.4],[330,.12,.25]],e),0,.5,i);
+    add(n,noiseHp(i,e,.5,.11,{lp:420}),0,1,i);
+    add(t,n,0,1,i);add(t,n,.36,.3,i);add(t,n,.61,.12,i);
+    return t;
+  }
+  // ---- I8: explosion ----
+  function explosionSfx(i,e,t){
+    const n=F32(i,3),s=t?.9:1;
+    add(n,noiseHp(i,e,.03,.006,{hp:1500}),0,1.8,i);
+    add(n,ring(i,1.6,96*s,27,.16,.36,.001),0,.85,i);
+    {const o=white(i,1.6,e);fltMod(o,'lp',lerpFt(2800,260,.5),.7,i);add(n,envMul(o,i,expEnv(.26,.002)),0,3.2,i);}
+    {const r=white(i,2.6,e);flt(r,'lp',120,.7,i);add(n,envMul(r,i,expEnv(.7,.03)),0,2.2,i);}
+    add(n,noiseHp(i,e,.5,.09,{bp:520*s,q:1.2}),0,1.3,i);
+    add(n,grain(i,e,2.5,120,{from:.25,fall:1.5,hp:1500,lp:9e3,ampFall:.8,maxLen:.01}),0,.5,i);
+    for(let a=0;a<7;a++){const l=rnd(e,900,3600);add(n,modal(i,.2,[[l,rnd(e,.02,.06),1],[l*1.61,.02,.5]],e),rnd(e,.4,1.9),rnd(e,.03,.09),i);}
+    return sat(gain(n,.36),1.7);
+  }
+  // ---- z8: relay_cut(轨道炮电磁啸叫) ----
+  function relayCut(i,e){
+    const t=F32(i,1.7);
+    add(t,noiseHp(i,e,.01,.002,{hp:2500}),0,1,i);
+    const n=white(i,.5,e);flt(n,'bp',3e3,.8,i);let s=1;for(let l=0;l<n.length;l++){const c=l/i;if(l%220===0)s=e()<.55+.4*(1-c/.5)?1:0;n[l]=(n[l]*(Math.sin(VT*100*c)>-.2?1:.15)+.35*Math.sign(Math.sin(VT*100*c))*(e()-.3))*s*Math.exp(-c/.3);}add(t,n,.005,.8,i);
+    const o=F32(i,1.25);let r=0,a=0;for(let l=0;l<o.length;l++){const c=l/i,u=Math.pow(.22,c/1.2);r+=VT*100*u/i;a+=VT*(150+1900*Math.pow(1-c/1.25,2.2))/i;o[l]=((Math.sin(r)+.6*Math.sin(2*r)+.4*Math.sin(3*r)+.25*Math.sin(5*r))*.5+Math.sin(a)*.22)*Math.pow(1-c/1.25,1.2)*(1-Math.exp(-c/.03));}add(t,o,.4,.8,i);
+    add(t,ring(i,.12,140,60,.03,.04),.4,.5,i);
+    return sat(t,1.3);
+  }
+  // ---- u8: jump(换弹起手/起身) ----
+  function jumpSfx(i,e){
+    const t=F32(i,.26);
+    add(t,noiseHp(i,e,.2,.05,{bp:900,q:.7,att:.02}),0,.6,i);
+    add(t,noiseHp(i,e,.1,.025,{bp:2600,q:.8,att:.004}),.005,.35,i);
+    add(t,ring(i,.05,95,60,.02,.018,.003),0,.4,i);
+    return t;
+  }
+  // ---- Go 表: 名称/ peak / 总线 / 变体数 ----
+  const SPEC={
+    rifle_shot:{sr:44100,peak:.97,bus:'near',n:4},
+    rifle_dry:{sr:44100,peak:.5,bus:'near',n:1},
+    reload_magout:{sr:44100,peak:.6,bus:'near',n:1},
+    reload_magin:{sr:44100,peak:.65,bus:'near',n:1},
+    reload_bolt:{sr:44100,peak:.8,bus:'near',n:1},
+    rifle_tail_out:{sr:32000,peak:.5,bus:'dry',n:2},
+    explosion:{sr:44100,peak:.97,bus:'world',n:2},
+    container_bang:{sr:22050,peak:.6,bus:'world',n:1},
+    relay_cut:{sr:32000,peak:.75,bus:'world',n:1},
+    jump:{sr:32000,peak:.35,bus:'near',n:1}
+  };
+  const arrCache={},bufCache={},cycles={};let buses=null,fireIdx=0;
+  function synthArr(name,variant){
+    const key=name+'#'+variant;
+    if(arrCache[key])return arrCache[key];
+    const sp=SPEC[name],sr=sp.sr,r=rng(hash(name)+variant*7919);
+    let arr;
+    switch(name){
+      case 'rifle_shot':arr=rifleShot(sr,r,variant);break;
+      case 'rifle_dry':arr=rifleDry(sr,r);break;
+      case 'reload_magout':arr=magOut(sr,r);break;
+      case 'reload_magin':arr=magIn(sr,r);break;
+      case 'reload_bolt':arr=bolt(sr,r);break;
+      case 'rifle_tail_out':arr=tailOut(sr,r,variant)[0];break;
+      case 'explosion':arr=explosionSfx(sr,r,variant&1);break;
+      case 'container_bang':arr=containerBang(sr,r);break;
+      case 'relay_cut':arr=relayCut(sr,r);break;
+      case 'jump':arr=jumpSfx(sr,r);break;
+      default:arr=F32(sr,.1);
+    }
+    edge(arr,sr);
+    const pk=peak(arr),sc=pk>0?sp.peak/pk:1;
+    gain(arr,sc);
+    arrCache[key]=arr;return arr;
+  }
+  function ensureBuses(){   // aggie 主链路: 压缩(-10dB,6:1) → ×.45 → 软削波 → ×.9 → 主音量
+    if(buses||!AC||!master)return buses;
+    const input=AC.createGain();
+    const comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-10;comp.knee.value=6;comp.ratio.value=6;comp.attack.value=.002;comp.release.value=.14;
+    const make=AC.createGain();make.gain.value=.45;
+    const shaper=AC.createWaveShaper(),curve=new Float32Array(2049);
+    for(let i=0;i<2049;i++){const x=(i/2048*2-1)*2,a=Math.abs(x);curve[i]=Math.sign(x)*(a<=.6?a:.6+.4*Math.tanh((a-.6)/.4));}
+    shaper.curve=curve;try{shaper.oversample='2x';}catch(e){}
+    const out=AC.createGain();out.gain.value=.9;
+    input.connect(comp);comp.connect(make);make.connect(shaper);shaper.connect(out);out.connect(master);
+    const near=AC.createGain();near.gain.value=.95;near.connect(input);
+    const dry=AC.createGain();dry.gain.value=1;dry.connect(input);
+    const world=AC.createGain();world.gain.value=1;world.connect(input);
+    buses={near,dry,world};return buses;
+  }
+  function audioBuf(name,variant){
+    const key=name+'#'+variant;
+    if(bufCache[key])return bufCache[key];
+    const arr=synthArr(name,variant),buf=AC.createBuffer(1,arr.length,SPEC[name].sr);
+    buf.getChannelData(0).set(arr);bufCache[key]=buf;return buf;
+  }
+  function playBuf(name,variant,gain=1,pitch=1,opt={}){
+    if(!AC||!master)return;
+    const B=ensureBuses(),spec=SPEC[name];if(!B||!spec)return;
+    const v=((variant%spec.n)+spec.n)%spec.n,buf=audioBuf(name,v);
+    const jitter=opt.jitter!=null?opt.jitter:.035;
+    const src=AC.createBufferSource();src.buffer=buf;
+    src.playbackRate.value=Math.max(.25,Math.min(4,pitch*(1+(Math.random()*2-1)*jitter)));
+    const g=AC.createGain();g.gain.value=gain*(1-Math.random()*.08);
+    src.connect(g);g.connect(B[spec.bus]||B.near);
+    src.onended=()=>{try{src.disconnect();g.disconnect();}catch(e){}};
+    src.start(AC.currentTime+(opt.delay||0));
+  }
+  function nextVar(name){const n=SPEC[name].n,c=cycles[name]||0;const v=(c+1)%n;cycles[name]=v;return v;}
+  return {
+    prewarm(){
+      for(const name in SPEC){const n=SPEC[name].n;for(let v=0;v<n;v++)synthArr(name,v);}
+      ensureBuses();
+    },
+    shot(){if(!AC)return;fireIdx=fireIdx+1&3;playBuf('rifle_shot',fireIdx,1,1,{jitter:.012});},   // weapon:fire
+    dry(){playBuf('rifle_dry',0,.9,1);},                                                        // weapon:dry
+    reload(phase,gain=1,pitch=1){                                                               // weapon:reload
+      if(phase==='magout')playBuf('reload_magout',0,gain,pitch);
+      else if(phase==='magin')playBuf('reload_magin',0,gain,pitch);
+      else if(phase==='bolt')playBuf('reload_bolt',0,gain,pitch);
+    },
+    jump(gain=.5,pitch=1.3){playBuf('jump',0,gain,pitch);},                                      // reload start
+    tailOut(gain=1,pitch=.8){playBuf('rifle_tail_out',nextVar('rifle_tail_out'),gain,pitch);},
+    explosion(gain=1,pitch=1){playBuf('explosion',nextVar('explosion'),gain,pitch);},
+    launcher(pitch=1){playBuf('container_bang',0,.5,pitch);},
+    rail(){playBuf('rifle_tail_out',nextVar('rifle_tail_out'),1,.55);playBuf('relay_cut',0,.5,1.6);}
+  };
+})();
+const SFX={
+  // aggie-3a 同款枪声:先按武器类型播附加音(playerShot 内),再由 weapon:fire 播 rifle_shot
+  shootSnd(m){
+    if(!AC||!master)return;
+    if(m==='r870')AggieSfx.explosion(.26,1.7);                                // 霰弹:多弹丸低音爆
+    else if(m==='svd')AggieSfx.tailOut(.9,.8);                                // DMR:远尾音
+    else if(m==='awm')AggieSfx.rail();                                        // 轨道炮:尾音 + relay_cut
+    else if(m==='m82'){AggieSfx.launcher(.8);AggieSfx.explosion(.4,1.9);}     // RPG:发射闷响 + 尾焰爆
+    else if(m==='launcher')AggieSfx.launcher(1.5);                            // 榴弹:发射闷响
+    AggieSfx.shot();
   },
-  empty(){tone(1400,.04,.08,'square');},
-  explosion(){noise(.5,700,.7,.5,'lowpass',90);tone(60,.45,.45,'sine',26);noise(.2,3000,.9,.2,'highpass');},
+  empty(){AggieSfx.dry();},
+  explosion(){AggieSfx.explosion(1,1);},
   hit(){tone(960,.05,.11,'square',700);},
   kill(){noise(.45,800,.6,.45,'lowpass',120);tone(110,.4,.35,'sine',40);tone(520,.12,.1,'square',180);},
   hurt(){tone(220,.2,.28,'sawtooth',80);noise(.15,500,1,.18,'lowpass');},
@@ -2662,7 +2864,40 @@ function w_() {
     let f = new wt, p = new W().fromArray(mi.magPos);
     f.position.copy(p);
     let d = o(t.round, s("brass"));
-    f.add(o(t.mag, u), d); e.add(f);
+    let stick = o(t.mag, u); stick.name = "pac9-stick";
+    f.add(stick, d); e.add(f);
+    /* 大弹鼓(P90/M249/ARC-16): 隐藏弯弹匣与顶弹,把圆鼓挂在弹匣位;
+       鼓是 f 的子节点,换弹时随左手按同一套关键帧拔出/插入。 */
+    const prepV = gg => { if (!gg.attributes.color) { const n = gg.attributes.position.count; gg.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3)); } return gg; };
+    const mkDrum = (kind, R, Wd, pos) => {
+      const g = new wt(); g.name = "pac9-drum-" + kind; g.visible = false;
+      g.position.set(pos[0] - p.x, pos[1] - p.y, pos[2] - p.z);
+      const cylX = (r, w, x = 0, seg = 24) => { const cg = prepV(new THREE.CylinderGeometry(r, r, w, seg)); cg.rotateZ(Math.PI / 2); cg.translate(x, 0, 0); return cg; };
+      g.add(o(cylX(R, Wd, 0, 28), u));                                         // 鼓身(沙色聚合物)
+      for (const sx of [-1, 1]) {
+        g.add(o(cylX(R * 1.035, Wd * .16, sx * Wd * .42, 28), l));            // 两侧金属压圈
+        g.add(o(cylX(R * .52, Wd * .05, sx * (Wd / 2 + .002), 20), l));      // 端面加强环
+      }
+      g.add(o(cylX(R * .2, Wd * 1.14, 0, 16), s("brass")));                   // 中心轴/棘轮
+      const neckH = (p.y - pos[1]) + .012 - R * .55;
+      const neck = prepV(new THREE.BoxGeometry(Wd * .56, neckH, .056));
+      neck.translate(0, R * .55 + neckH / 2, 0);
+      g.add(o(neck, l));                                                       // 供弹颈(接回弹匣井)
+      f.add(g); return g;
+    };
+    const drums = {
+      p90: mkDrum("p90", .056, .058, [-.020, -.042, -.078]),
+      lmg: mkDrum("lmg", .066, .070, [-.020, -.050, -.078]),
+      arc: mkDrum("arc", .060, .062, [-.020, -.046, -.078])
+    };
+    let magKind = "stick";
+    function setMagType(kind) {
+      kind = drums[kind] ? kind : "stick";
+      magKind = kind;
+      stick.visible = kind === "stick";
+      d.visible = kind === "stick";
+      for (const key in drums) drums[key].visible = kind === key;
+    }
     let v = null, g = null, x = null;
     try {
       v = F_([
@@ -2708,13 +2943,14 @@ function w_() {
       forearm: y(b, [.27, -.44, .86]),
       sleeve: .34
     });
-    /* 织物顶点色 0~36 量程:归一化后交给标准材质 */
-    const dimG = gg => {
-      let cc = gg && gg.attributes && gg.attributes.color;
-      if (cc) { for (let i = 0; i < cc.count; i++) cc.setXYZ(i, cc.getX(i) / 30, cc.getY(i) / 30, cc.getZ(i) / 30); cc.needsUpdate = true; }
+    /* 丛林迷彩织物:按位置生成 UV 采样迷彩贴图,顶点色只保留明暗(不再带皮色/织带色) */
+    const camoG = gg => {
+      const pos = gg && gg.attributes && gg.attributes.position, cc = gg && gg.attributes && gg.attributes.color, uv = gg && gg.attributes && gg.attributes.uv;
+      if (pos && uv) { for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) * 9.5 + .23, pos.getZ(i) * 9.5 + .41); uv.needsUpdate = true; }
+      if (cc) { for (let i = 0; i < cc.count; i++) { const l = (.299 * cc.getX(i) + .587 * cc.getY(i) + .114 * cc.getZ(i)) / 9.4; const b = Math.min(1.4, Math.max(.46, l * 1.05)); cc.setXYZ(i, b, b, b); } cc.needsUpdate = true; }
       return gg;
     };
-    dimG(m.fabric); if (m.index) m.index.forEach(dimG);
+    camoG(m.fabric); if (m.index) m.index.forEach(camoG);
     let A = new wt;
     A.quaternion.copy(b); A.position.fromArray(mi.grip).sub(new W(.006, -.031, -.085).applyQuaternion(b));
     let _ = s("glove_fabric");
@@ -2738,7 +2974,7 @@ function w_() {
       forearm: y(H, [-.5, -.35, .79], true),
       sleeve: .34
     });
-    dimG(O.fabric); if (O.index) O.index.forEach(dimG);
+    camoG(O.fabric); if (O.index) O.index.forEach(camoG);
     let q = new wt;
     q.add(o(O.fabric, _)); e.add(q);
     let U = new W(0, -.015, -.055),
@@ -2793,7 +3029,7 @@ function w_() {
       ads: 0, adsLin: 0, spread: .0125, damage: H_, rpm: O_, root: e, debug: ce,
       info: { tris: 0, meshes: se },
       update: Xe, reset: _e, setVisible(Me) { e.visible = !!Me; },
-      muzzleWorld: Re, reloadNow: FeR, cancelReload: cancelReload, kick: kick,
+      muzzleWorld: Re, reloadNow: FeR, cancelReload: cancelReload, kick: kick, setMagType: setMagType,
       addAmmo(Me) { ve.reserve += Me; },
       setWetness(Me) { Wv.value = Math.max(0, Math.min(1, +Me || 0)); },
       snap() {
@@ -2809,17 +3045,19 @@ function w_() {
       });
       for (let Me of ["kZ", "kP", "kY", "kR", "swY", "swP", "jY", "jP", "bump"]) k[Me].x = 0, k[Me].v = 0;
       k.reload = null;
-      d.visible = true; f.visible = true; f.position.copy(p); f.quaternion.identity();
+      d.visible = magKind === "stick"; f.visible = true; f.position.copy(p); f.quaternion.identity();
       q.position.copy(G.p); q.quaternion.copy(G.q);
     }
     function FeR(empty) {
       if (k.reload) return false;
       k.reload = { t: 0, T: empty ? G_ : W_, empty: !!empty, f: {} };
+      env.emit && env.emit("reload", { phase: "start", empty: !!empty });
       return true;
     }
     function cancelReload() {
       k.reload = null; k.reloadW = 0; k.rackW = 0;
       k.bump.x = 0; k.bump.v = 0;
+      d.visible = magKind === "stick";
       f.visible = true; f.position.copy(p); f.quaternion.identity();
       q.position.copy(G.p); q.quaternion.copy(G.q);
       Y.set(0, 0, 0); L.identity();
@@ -2860,7 +3098,7 @@ function w_() {
         Je.t += Me;
         let Pt = Je.t;
         let Vt = (Tt, Ai) => Pt >= Ai && !Je.f[Tt] ? (Je.f[Tt] = 1, env.emit && env.emit("reload", { phase: Tt, empty: Je.empty }), true) : false;
-        if (Vt("magout", me) && (k.bump.v -= .25), Pt > .86 && !Je.f.fresh && (Je.f.fresh = 1, d.visible = true), Vt("magin", ee)) {
+        if (Vt("magout", me) && (k.bump.v -= .25), Pt > .86 && !Je.f.fresh && (Je.f.fresh = 1, d.visible = magKind === "stick"), Vt("magin", ee)) {
           k.bump.v += .55;
           let Tt = Math.min(Math.max(0, ve.magSize - ve.ammo), Math.max(0, ve.reserve));
           ve.ammo += Tt; ve.reserve -= Tt;
@@ -2880,6 +3118,7 @@ function w_() {
         if (Pt >= Je.T) {
           k.reload = null; k.reloadW = 0; k.rackW = 0;
           env.emit && env.emit("reload", { phase: "done" });
+          d.visible = magKind === "stick";
           q.position.copy(G.p); q.quaternion.copy(G.q);
           f.quaternion.identity(); f.position.copy(p);
         }
@@ -2978,12 +3217,11 @@ function w_() {
     }
     group("shotgun", [[cylZ(.021, .021, .34), 0, 0, -.42], [cylZ(.015, .015, .3), 0, -.037, -.4], [new THREE.BoxGeometry(.052, .05, .13), 0, -.032, -.33]]);
     group("dmr", [[cylZ(.0105, .0105, .3), 0, 0, -.67], [cylZ(.019, .019, .13), 0, 0, -.8], [new THREE.BoxGeometry(.012, .05, .16), 0, -.05, -.45]]);
-    { const drum = new THREE.CylinderGeometry(.05, .05, .05, 18); drum.rotateZ(Math.PI / 2);
-      group("smg", [[drum, 0, -.15, -.085], [cylZ(.02, .02, .13), 0, 0, -.585]]); }
+    group("smg", [[cylZ(.02, .02, .13), 0, 0, -.585]]);   // 大弹鼓由 PAC-9 可动弹匣槽提供(换弹时随左手拔出/插入)
     group("gl", [[cylZ(.03, .03, .27), 0, -.06, -.33], [cylZ(.034, .034, .03), 0, -.06, -.46]]);
     const glowMat = hex => new THREE.MeshBasicMaterial({ color: hex, toneMapped: false });
-    group("lmg", [[new THREE.BoxGeometry(.085, .11, .15), 0, -.13, -.1], [cylZ(.017, .017, .42), 0, 0, -.5], [cylZ(.026, .026, .2, 10), 0, 0, -.42],
-      [new THREE.BoxGeometry(.008, .15, .012), .03, -.1, -.6], [new THREE.BoxGeometry(.008, .15, .012), -.03, -.1, -.6], [new THREE.BoxGeometry(.07, .012, .1), 0, -.06, -.02]]);
+    group("lmg", [[cylZ(.017, .017, .42), 0, 0, -.5], [cylZ(.026, .026, .2, 10), 0, 0, -.42],
+      [new THREE.BoxGeometry(.008, .15, .012), .03, -.1, -.6], [new THREE.BoxGeometry(.008, .15, .012), -.03, -.1, -.6], [new THREE.BoxGeometry(.07, .012, .1), 0, -.06, -.02]]);   // 大弹鼓由 PAC-9 可动弹匣槽提供
     { const cone = new THREE.ConeGeometry(.034, .13, 14); cone.rotateX(-Math.PI / 2);
       group("rpg", [[cylZ(.03, .03, .46, 16), 0, .008, -.5], [cylZ(.036, .032, .05, 16), 0, .008, -.71], [cone, 0, .008, -.8, glowMat(0x4a5230)], [cylZ(.024, .024, .06, 12), 0, .008, -.75], [new THREE.BoxGeometry(.05, .05, .06), 0, -.03, -.4]]); }
     group("rail", [[new THREE.BoxGeometry(.014, .03, .62), .024, .004, -.6], [new THREE.BoxGeometry(.014, .03, .62), -.024, .004, -.6],
@@ -2993,7 +3231,7 @@ function w_() {
         const g = new THREE.CylinderGeometry(.005, .007, .2, 6); g.rotateX(Math.PI / 2); g.rotateY(-x * 3.2); g.rotateX(y * 3.2); return [g, x, y, -.56];
       };
       group("arc", [[cylZ(.03, .03, .16, 14), 0, 0, -.42], prong(.026, .012), prong(-.026, .012), prong(0, -.03), [tip, 0, 0, -.665, glowMat(0x7fd8f0)],
-        [cylZ(.0315, .0315, .008, 14), 0, 0, -.37, glowMat(0x2f9fc0)], [cylZ(.0315, .0315, .008, 14), 0, 0, -.41, glowMat(0x2f9fc0)], [cylZ(.0315, .0315, .008, 14), 0, 0, -.45, glowMat(0x2f9fc0)], [new THREE.BoxGeometry(.06, .08, .1), 0, -.08, -.12]]); }
+        [cylZ(.0315, .0315, .008, 14), 0, 0, -.37, glowMat(0x2f9fc0)], [cylZ(.0315, .0315, .008, 14), 0, 0, -.41, glowMat(0x2f9fc0)], [cylZ(.0315, .0315, .008, 14), 0, 0, -.45, glowMat(0x2f9fc0)]]); }   // 大弹鼓由 PAC-9 可动弹匣槽提供
     return function showAtt(id) { for (const k in att) att[k].visible = (k === id); };
   }
 
@@ -3015,11 +3253,25 @@ const knifeBase={x:.36,y:-.4,z:-.68};
   const vr=new THREE.PointLight(0x8fd8ff,.45,4);vr.layers.set(1);vr.position.set(-.7,.12,.25);camera.add(vr);
 }
 const pacMatCache=new Map();
+let pacCamoTex=null;
+function makeJungleCamo(){
+  if(pacCamoTex)return pacCamoTex;
+  const s=256,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');
+  let seed=2166136261;const rr=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>>>0)/4294967296;};
+  const rnd=(a,b)=>a+(b-a)*rr();
+  g.fillStyle='#3b5530';g.fillRect(0,0,s,s);                 // 丛林底色:深橄榄绿
+  const blob=(x,y,rad,col)=>{g.fillStyle=col;for(let i=0;i<8;i++){const a=rr()*6.283,r=rad*rnd(.5,1.15),px=x+Math.cos(a)*rad*.8,py=y+Math.sin(a)*rad*.8;g.beginPath();g.ellipse(px,py,r*rnd(.8,1.4),r*rnd(.45,.9),rr()*3.14,0,6.283);g.fill();}};
+  const cols=['#264223','#51733f','#1a2d17','#634d2c','#37562c','#7f7049'];   // 深绿/草绿/墨绿/棕/沙色斑块
+  for(let i=0;i<96;i++)blob(rr()*s,rr()*s,rnd(11,30),cols[i%cols.length]);
+  // 细布纹与轻微噪点
+  g.globalAlpha=.07;for(let i=0;i<1400;i++){g.fillStyle=rr()<.5?'#fff':'#000';g.fillRect(rr()*s,rr()*s,1.5,1.5);}g.globalAlpha=1;
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.needsUpdate=true;pacCamoTex=t;return t;
+}
 function makePacMaterial(name){
   if(pacMatCache.has(name))return pacMatCache.get(name);
   let m;
   if(name==='brass')m=new THREE.MeshStandardMaterial({color:0xc9a13b,roughness:.34,metalness:.88,vertexColors:true});
-  else if(name==='glove_fabric')m=new THREE.MeshStandardMaterial({color:0x25292d,roughness:.94,metalness:0,vertexColors:true});
+  else if(name==='glove_fabric')m=new THREE.MeshStandardMaterial({map:makeJungleCamo(),color:0xffffff,roughness:.94,metalness:0,vertexColors:true});
   else m=new THREE.MeshStandardMaterial({color:0x3a4046,roughness:.62,metalness:.35,vertexColors:true});
   m.name=name;pacMatCache.set(name,m);return m;
 }
@@ -3030,12 +3282,17 @@ function initPac(){
     scene, camera, viewCamera,
     player:{alive:true,speed:0,onGround:true,vel:{y:0},sprinting:false,crouching:false},
     input:{ads:false,fire:false,look:{dx:0,dy:0},move:{x:0,y:0},flash:false,noFire:false},
-    emit:()=>{}
+    emit:(n,d)=>{
+      if(n!=='reload'||!d||!d.phase)return;
+      if(d.phase==='start')AggieSfx.jump(.5,1.3);
+      else if(d.phase==='magout'||d.phase==='magin'||d.phase==='bolt')AggieSfx.reload(d.phase);
+    }
   };
   pac=Pac9Module.createPac9(pacEnv);
   pac.root.name='pac9-view';
   if(pac.worldLight)pac.worldLight.layers.enable(1);
-  showAtt=Pac9Module.attachWeaponMods(pac.root);
+  const _showAtt=Pac9Module.attachWeaponMods(pac.root);
+  showAtt=id=>{ _showAtt(id); pac.setMagType(id==='smg'?'p90':id==='lmg'?'lmg':id==='arc'?'arc':'stick'); };
   pac.root.visible=false;
   return pac;
 }
@@ -3387,7 +3644,7 @@ function tryShoot(){
   shakeAmp=Math.min(1,shakeAmp+.12*bt);
   bloom=Math.min(1,bloom+.17);        // aggie:每发 +.17 bloom(simUpdate 里 1.5/s 衰减)
   heat=Math.min(1.4,heat+(curGun.cat==='smg'?.09:curGun.cat==='sg'?.3:curGun.cat==='lmg'?.06:curGun.cat==='rail'?.25:.12));
-  SFX.shootSnd(S.launcher?'launcher':curGun.model);
+  SFX.shootSnd(S.launcher?(curGun.cat==='rpg'?'m82':'launcher'):curGun.model);
   let muzzle;
   if(pac){
     muzzle=pac.muzzleWorld(new THREE.Vector3());
@@ -3483,7 +3740,8 @@ function switchGun(id){
   if(id===loadout.gun&&equipped==='gun')return;
   if(equipped==='gun')saveAmmo();
   pendGun=id;swapping=true;swapT=0;swapMid=false;
-  reloading=false;if(pac)pac.cancelReload();SFX.switch();
+  reloading=false;if(pac)pac.cancelReload();
+  AggieSfx.reload('magout',.7,1.25);   // aggie v3 切枪起手音
 }
 function applyGunSwap(){
   loadout.gun=pendGun;
@@ -3492,6 +3750,7 @@ function applyGunSwap(){
   equipped='gun';reloading=false;fireCd=0;   // 新枪就位即可开火(不继承上一把的射击冷却)
   buildLoadoutModels();
   pac.root.visible=true;knifeGroup.visible=false;
+  AggieSfx.reload('magin',.7,1.2);     // aggie v3 切枪到位音
   drawT=0;updateHUD();
 }
 function equip(w){
@@ -3512,8 +3771,7 @@ function startReload(){
   if(equipped!=='gun'||reloading||swapping||ammo===curStats.mag||reserve<=0)return;
   reloading=true;reloadT=0;
   reloadDur=ammo===0?curStats.reloadEmpty:curStats.reload;   // aggie:空仓 2.72s / 常规 2.1s
-  SFX.reloadSnd(curGun.model,reloadDur);
-  if(pac)pac.reloadNow(ammo===0);                             // PAC-9 只负责换弹关键帧
+  if(pac)pac.reloadNow(ammo===0);   // 换弹音由 PAC-9 关键帧 emit('reload') 驱动: start/magout/magin/bolt
 }
 function finishReload(){
   const take=Math.min(curStats.mag-ammo,reserve);
